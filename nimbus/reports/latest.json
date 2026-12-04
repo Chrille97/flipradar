@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T03:03:50.251Z",
+ "updated": "2026-12-04T04:47:30.495Z",
  "reports": {
   "HEXA-B.ST": {
    "d": "2026-10-23",
@@ -42,12 +42,12 @@
    "url": "https://news.cision.com/se/lifco-ab/r/delarsrapport-januari---september-2023,c3857393"
   },
   "CAMX.ST": {
-   "d": "2026-07-15",
-   "period": "Q2 2026",
-   "marg": "oklart",
+   "d": "2026-11-05",
+   "period": "Q3 2026",
+   "marg": "upp",
    "oms": "upp",
-   "sum": "Camurus ökade intäkterna och produktförsäljningen under kvartalet och helårsutsikten upprepades.",
-   "url": "https://news.cision.com/se/camurus-ab/r/camurus-delarsrapport-andra-kvartalet-2026,c4374700"
+   "sum": "Starkt Q3 för Camurus med 28 procent intäktsökning och 40 procent ökat rörelseresultat. Helårsprognosen upprepas i det övre intervallet.",
+   "url": "https://news.cision.com/se/camurus-ab/r/camurus-delarsrapport-tredje-kvartalet-2026,c4420076"
   },
   "SECT-B.ST": {
    "d": "2026-06-05",
@@ -178,12 +178,12 @@
    "url": "https://news.cision.com/se/evolution/r/evolution--delarsrapport-januari-mars-2026,c4337886"
   },
   "LATO-B.ST": {
-   "d": "2026-08-19",
-   "period": "Q2 2026",
-   "marg": "ned",
+   "d": "2026-11-03",
+   "period": "Q3 2026",
+   "marg": "upp",
    "oms": "upp",
-   "sum": "Stark orderingång och organisk tillväxt i industrirörelsen samt kraftigt ökat resultat drivet av realisationsvinster från aktieförsäljningar.",
-   "url": "https://news.cision.com/se/investment-ab-latour/r/delarsrapport-januari---juni-2026,c4384932"
+   "sum": "Latour rapporterar ett rekordresultat för industrirörelsen under tredje kvartalet med ökad omsättning, starkare marginaler och god orderingång.",
+   "url": "https://news.cision.com/se/investment-ab-latour/r/delarsrapport-januari---september-2026,c4418834"
   },
   "HM-B.ST": {
    "d": "2026-01-29",
