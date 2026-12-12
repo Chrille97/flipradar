@@ -6,7 +6,7 @@
   },
   "rekyl": {
     "AAPL": "",
-    "MSFT": "",
+    "MSFT": "x1795392000000",
     "NVDA": "",
     "AMZN": "",
     "GOOGL": "",
@@ -39,7 +39,7 @@
     "PLTR": "",
     "NET": "",
     "DDOG": "",
-    "SHOP": "",
+    "SHOP": "x1794787200000",
     "APP": "",
     "VRT": "",
     "ETN": "",
@@ -124,7 +124,7 @@
     "ZS": "",
     "FTNT": "",
     "MDB": "",
-    "TEAM": "",
+    "TEAM": "x1794787200000",
     "WDAY": "",
     "DUOL": "",
     "RBLX": "",
@@ -140,7 +140,7 @@
     "BWXT": "",
     "LEU": "",
     "BE": "",
-    "COP": "",
+    "COP": "s1796601600000",
     "LNG": "",
     "HWM": "",
     "TT": "",
@@ -185,7 +185,7 @@
     "ALFA@XSTO": "",
     "ABB@XSTO": "",
     "ASSA.B@XSTO": "",
-    "HEXA.B@XSTO": "",
+    "HEXA.B@XSTO": "x1794787200000",
     "INVE.B@XSTO": "",
     "EQT@XSTO": "",
     "SEB.A@XSTO": "",
@@ -194,7 +194,7 @@
     "AZA@XSTO": "",
     "SAVE@XSTO": "",
     "ERIC.B@XSTO": "",
-    "SINCH@XSTO": "",
+    "SINCH@XSTO": "x1794787200000",
     "AZN@XSTO": "",
     "HM.B@XSTO": "",
     "EVO@XSTO": "",
@@ -225,7 +225,7 @@
     "YUBICO@XSTO": "",
     "ELUX.B@XSTO": "",
     "SKA.B@XSTO": "",
-    "SCA.B@XSTO": "",
+    "SCA.B@XSTO": "x1794787200000",
     "HOLM.B@XSTO": "",
     "HUSQ.B@XSTO": "",
     "TREL.B@XSTO": "",
@@ -271,7 +271,7 @@
     "CLAS.B@XSTO": "",
     "ALIF.B@XSTO": "",
     "INSTAL@XSTO": "",
-    "BURE@XSTO": ""
+    "BURE@XSTO": "x1794787200000"
   },
   "studs": {
     "AAPL": "",
@@ -514,7 +514,7 @@
     "BILL@XSTO": "",
     "ALLEI@XSTO": "",
     "LUMI@XSTO": "",
-    "FABG@XSTO": "",
+    "FABG@XSTO": "s1796601600000",
     "PEAB.B@XSTO": "",
     "NCC.B@XSTO": "",
     "THULE@XSTO": "",
@@ -525,7 +525,7 @@
     "EPRO.B@XSTO": "",
     "AFRY@XSTO": "",
     "LOOMIS@XSTO": "",
-    "ATRLJ.B@XSTO": "s1795996800000",
+    "ATRLJ.B@XSTO": "",
     "EMBRAC.B@XSTO": "",
     "PDX@XSTO": "",
     "BIOA.B@XSTO": "",
@@ -542,5 +542,5 @@
     "INSTAL@XSTO": "",
     "BURE@XSTO": ""
   },
-  "weekly": 1795996800000
+  "weekly": 1796601600000
 }
