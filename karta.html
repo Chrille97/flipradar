@@ -113,6 +113,7 @@
       <b>Ledande</b> (uppe till höger): pengarna är här och fortsätter in.<br>
       <b>Avtagande</b> (nere till höger): har gått bra, men pengarna börjar lämna.<br>
       <b>Eftersläpande</b> (nere till vänster): pengarna har lämnat.</p>
+      <p>Skalan blir tätare längre ut från mitten, så att ett område med en mycket stor rörelse inte trycker ihop alla andra. Rutan prickarna ligger i stämmer alltid.</p>
       <p><b>På väg</b> är svansens riktning de senaste 3 veckorna framskriven lika långt. Det är en gissning, inte en prognos. Se rutan om testet längst ner.</p>
       <p>Kartan bygger på kursen i fonder som följer varje område, jämfört med S&amp;P 500. För regionerna betyder det att pengar flyttar mellan USA och resten av världen. Kursrörelser visar var pengarna har gått, men inte hur mycket pengar som flyttats. Riktiga in- och utflöden finns för de amerikanska branschfonderna i tabellen längre ner.</p>
     </details>
@@ -134,8 +135,8 @@
   </section>
 
   <section class="card" aria-labelledby="hFlow">
-    <h2 id="hFlow">Riktiga pengar in och ut ur branschfonderna</h2>
-    <p class="lead">Nettoflöde = nya andelar som skapats minus andelar som lösts in, gånger andelsvärdet. Det är faktiska pengar som investerare har satt in eller tagit ut ur de amerikanska SPDR-branschfonderna.</p>
+    <h2 id="hFlow">Riktiga pengar in och ut ur fonderna</h2>
+    <p class="lead">Nettoflöde = nya andelar som skapats minus andelar som lösts in, gånger andelsvärdet. Det är faktiska pengar som investerare har satt in eller tagit ut ur State Streets SPDR-fonder för varje bransch och region.</p>
     <div class="scroll" id="flowBox"></div>
   </section>
 
@@ -201,10 +202,13 @@
     const box = $("mapbox"), A = K.areas.filter(visible);
     const W = Math.max(320, box.clientWidth), H = Math.round(Math.min(620, Math.max(360, W * 0.62)));
     const pad = { l: 16, r: 16, t: 34, b: 34 };
+    // skalan komprimeras utåt (kvadratroten) så att ett område långt ute inte trycker ihop alla andra
+    const T = v => Math.sign(v) * Math.sqrt(Math.abs(v));
     const xs = A.flatMap(a => a.trail.map(p => Math.abs(p[0]))), ys = A.flatMap(a => a.trail.map(p => Math.abs(p[1])));
-    const xm = Math.min(60, Math.max(5, ...xs) * 1.12), ym = Math.min(30, Math.max(3, ...ys) * 1.12);
-    const X = v => pad.l + (Math.max(-xm, Math.min(xm, v)) + xm) / (2 * xm) * (W - pad.l - pad.r);
-    const Y = v => pad.t + (ym - Math.max(-ym, Math.min(ym, v))) / (2 * ym) * (H - pad.t - pad.b);
+    const xm = Math.min(60, Math.max(5, ...xs) * 1.05), ym = Math.min(30, Math.max(3, ...ys) * 1.05);
+    const inX = 10, inY = 34;   // marginal inne i rutorna så att prickarna inte hamnar på hörnens rubriker
+    const X = v => pad.l + inX + (T(Math.max(-xm, Math.min(xm, v))) + T(xm)) / (2 * T(xm)) * (W - pad.l - pad.r - 2 * inX);
+    const Y = v => pad.t + inY + (T(ym) - T(Math.max(-ym, Math.min(ym, v)))) / (2 * T(ym)) * (H - pad.t - pad.b - 2 * inY);
     const cx = X(0), cy = Y(0), small = W < 560;
     let s = `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta över områdenas läge jämfört med S&amp;P 500">`;
     // rutor
@@ -217,14 +221,14 @@
       if (!small) s += `<text class="qsub" x="${tx}" y="${ty + 14}" text-anchor="${anc}">${Q[k].t}</text>`;
     }
     s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)"/><line y1="${pad.t}" y2="${H - pad.b}" x1="${cx}" x2="${cx}" stroke="var(--line-strong)"/>`;
-    s += `<text class="axis" x="${W - pad.r}" y="${H - 10}" text-anchor="end">${small ? "→ bättre än S&amp;P 500, 3 mån" : `→ bättre än S&amp;P 500 senaste 3 mån (±${Math.round(xm)} procentenheter i kanten)`}</text>`;
+    s += `<text class="axis" x="${W - pad.r}" y="${H - 10}" text-anchor="end">${small ? "→ bättre än S&amp;P 500, 3 mån" : `→ bättre än S&amp;P 500 senaste 3 mån (±${Math.round(xm)} procentenheter i kanten, skalan tätare utåt)`}</text>`;
     s += `<text class="axis" x="${pad.l}" y="${16}">${small ? "↑ bättre än S&amp;P 500, 4 veckor" : `↑ bättre än S&amp;P 500 senaste 4 veckorna (±${Math.round(ym)} i kanten)`}</text>`;
     // medsols pil runt mitten
     const r = Math.min(28, (H - pad.t - pad.b) / 8);
     s += `<path d="M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}" fill="none" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#arr)"/>`;
     s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--faint)"/></marker></defs>`;
-    // svansar och prickar
-    const placed = [];
+    // svansar och prickar; hörnens rubriker räknas som upptagna så att etiketterna inte krockar med dem
+    const placed = quads.map(([k, x, y, w, h, anc, v]) => { const tw = (small ? 110 : 150), x0 = anc === "start" ? x : x + w - tw, y0 = v === "top" ? y : y + h - 36; return [x0, y0, x0 + tw, y0 + 36]; });
     const order = [...A].sort((a, b) => (a.key === sel) - (b.key === sel));
     const labels = [];
     for (const a of order) {
@@ -244,7 +248,8 @@
     const fs = small ? 11 : 12, cw = fs * 0.56;
     for (const { a, px, py } of labels.sort((p, q) => (q.a.key === sel) - (p.a.key === sel))) {
       const w = a.name.length * cw + 4, h = fs + 2;
-      const cands = [[px + 10, py + 4, "start"], [px - 10, py + 4, "end"], [px, py - 11, "middle"], [px, py + 19, "middle"]];
+      const cands = [[px + 10, py + 4, "start"], [px - 10, py + 4, "end"], [px, py - 11, "middle"], [px, py + 19, "middle"],
+                     [px + 8, py - 8, "start"], [px + 8, py + 16, "start"], [px - 8, py - 8, "end"], [px - 8, py + 16, "end"]];
       let ok = null;
       for (const [x, y, anc] of cands) {
         const x0 = anc === "start" ? x : anc === "end" ? x - w : x - w / 2, b = [x0, y - h + 3, x0 + w, y + 3];
@@ -322,7 +327,7 @@
   function flowTable() {
     const A = K.areas.filter(a => a.flow).sort((a, b) => b.flow.pct4 - a.flow.pct4);
     if (!A.length) { $("flowBox").innerHTML = `<p class="note">Ingen flödesdata än. Den hämtas från fondbolaget State Street varje lördag.</p>`; return; }
-    $("flowBox").innerHTML = `<table class="tbl stack"><thead><tr><th>Bransch</th><th class="num">Nettoflöde senaste 4 veckor (miljarder dollar)</th><th class="num">Senaste 4 veckor (% av fondens kapital)</th><th class="num">Nettoflöde senaste 13 veckor (miljarder dollar)</th><th class="num">Senaste 13 veckor (% av fondens kapital)</th><th class="num">Fondens storlek (miljarder dollar)</th></tr></thead><tbody>` +
+    $("flowBox").innerHTML = `<table class="tbl stack"><thead><tr><th>Område</th><th class="num">Nettoflöde senaste 4 veckor (miljarder dollar)</th><th class="num">Senaste 4 veckor (% av fondens kapital)</th><th class="num">Nettoflöde senaste 13 veckor (miljarder dollar)</th><th class="num">Senaste 13 veckor (% av fondens kapital)</th><th class="num">Fondens storlek (miljarder dollar)</th></tr></thead><tbody>` +
       A.map(a => { const f = a.flow; return `<tr><td class="name">${esc(a.name)} <span class="mut">${esc(a.spdr)}</span></td>
         <td class="num ${cls(f.usd4)}" data-l="4 veckor (mdr $)">${fmt(f.usd4 / 1000, 2)}</td><td class="num ${cls(f.pct4)}" data-l="4 veckor (% av fonden)">${fmt(f.pct4, 1, " %")}</td>
         <td class="num ${cls(f.usd13)}" data-l="13 veckor (mdr $)">${fmt(f.usd13 / 1000, 2)}</td><td class="num ${cls(f.pct13)}" data-l="13 veckor (% av fonden)">${fmt(f.pct13, 1, " %")}</td>
