@@ -1,8 +1,8 @@
 // Pengaflöden: hämtar gratis data om hur pengar flyttas mellan branscher, tillgångsslag och länder.
 // Körs av arbetsflödet "Pengaflöden" (varje lördag och manuellt). Skriver nimbus/research/flows/.
 // Källor (alla gratis, inga konton):
-//  1. Yahoo: veckokurser och omsättning för bransch-, tema- och landsfonder samt världsindex (ACWI)
-//  2. SSGA: antal andelar per dag i SPDR-branschfonderna → riktiga nettoflöden (andelar × andelsvärde)
+//  1. (Yahoo används inte: deras robots.txt tillåter inte automatisk hämtning. Temafonderna tas från Flipradars egen kursdata.)
+//  2. SSGA: andelsvärde och antal andelar per dag i SPDR-fonderna → kurs och riktiga nettoflöden (andelar × andelsvärde)
 //  3. CFTC Commitments of Traders: storaktörernas positioner i terminer (aktieindex, räntor, valutor, råvaror, Bitcoin)
 //  4. TIC (USA:s finansdepartement): utlandets köp och försäljning av amerikanska värdepapper per land (rådata sparas)
 //  5. Avanza: månadens mest köpta och sålda aktier bland privatspararna (pressmeddelanden)
@@ -65,44 +65,21 @@ async function get(url, { binary = false, tries = 3, src = "http" } = {}) {
   return null;
 }
 
-// ---------- 1. Fonder: veckokurser (Yahoo) ----------
-// key, namn, grupp, Yahoo-symbol, fond för riktiga flöden (SPDR)
+// ---------- 1. Områden på kartan ----------
+// key, namn, grupp, fond, källa ("ssga" = State Street: kurs och flöden, "lokal" = Flipradars egen kursdata)
 export const AREAS = [
-  ["tech", "Teknik", "Teknik", "XLK", "XLK"], ["semi", "Halvledare", "Teknik", "SMH"], ["soft", "Mjukvara", "Teknik", "IGV"], ["comm", "Media och kommunikation", "Teknik", "XLC", "XLC"],
-  ["fin", "Banker och finans", "Finans", "XLF", "XLF"], ["re", "Fastigheter", "Finans", "XLRE", "XLRE"],
-  ["ind", "Industri", "Industri och råvaror", "XLI", "XLI"], ["def", "Försvar", "Industri och råvaror", "ITA"], ["mat", "Material", "Industri och råvaror", "XLB", "XLB"],
-  ["energy", "Olja och energi", "Industri och råvaror", "XLE", "XLE"], ["copper", "Koppar", "Industri och råvaror", "COPX"], ["uran", "Uran", "Industri och råvaror", "URA"],
-  ["disc", "Sällanköp", "Konsument och hälsa", "XLY", "XLY"], ["stap", "Dagligvaror", "Konsument och hälsa", "XLP", "XLP"], ["health", "Hälsovård", "Konsument och hälsa", "XLV", "XLV"],
-  ["util", "Kraftbolag", "Trygga hamnar", "XLU", "XLU"], ["gold", "Guld", "Trygga hamnar", "GLD"], ["silver", "Silver", "Trygga hamnar", "SLV"], ["bonds", "Långa räntor", "Trygga hamnar", "TLT"],
-  ["btc", "Bitcoin", "Krypto", "BTC-USD"],
-  ["us", "USA", "Regioner", "SPY", "SPY"], ["eu", "Europa", "Regioner", "VGK"], ["se", "Sverige", "Regioner", "EWD"], ["jp", "Japan", "Regioner", "EWJ"],
-  ["cn", "Kina", "Regioner", "MCHI"], ["in", "Indien", "Regioner", "INDA"], ["em", "Tillväxtmarknader", "Regioner", "EEM"],
+  ["tech", "Teknik", "Branscher", "XLK", "ssga"], ["semi", "Halvledare", "Branscher", "SMH", "lokal"], ["soft", "Mjukvara", "Branscher", "IGV", "lokal"],
+  ["comm", "Media och kommunikation", "Branscher", "XLC", "ssga"], ["fin", "Banker och finans", "Branscher", "XLF", "ssga"], ["re", "Fastigheter", "Branscher", "XLRE", "ssga"],
+  ["ind", "Industri", "Branscher", "XLI", "ssga"], ["def", "Försvar", "Branscher", "XAR", "ssga"], ["mat", "Material", "Branscher", "XLB", "ssga"],
+  ["metals", "Gruvor och metaller", "Branscher", "XME", "ssga"], ["energy", "Olja och energi", "Branscher", "XLE", "ssga"],
+  ["disc", "Sällanköp", "Branscher", "XLY", "ssga"], ["stap", "Dagligvaror", "Branscher", "XLP", "ssga"], ["health", "Hälsovård", "Branscher", "XLV", "ssga"], ["util", "Kraftbolag", "Branscher", "XLU", "ssga"],
+  ["gold", "Guld", "Råvaror", "GLD", "lokal"], ["silver", "Silver", "Råvaror", "SLV", "lokal"], ["copper", "Koppar", "Råvaror", "COPX", "lokal"], ["uran", "Uran", "Råvaror", "URA", "lokal"],
+  ["bonds", "Långa räntor", "Råvaror", "TLT", "lokal"], ["btc", "Bitcoin", "Råvaror", "IBIT", "lokal"],
+  ["eu", "Europa", "Regioner", "SPEU", "ssga"], ["cn", "Kina", "Regioner", "GXC", "ssga"], ["em", "Tillväxtmarknader", "Regioner", "SPEM", "ssga"], ["exus", "Världen utom USA", "Regioner", "CWI", "ssga"],
 ];
-export const WORLD = "ACWI";
-async function yahoo(sym) {
-  for (const host of ["query1", "query2"]) {
-    const txt = await get(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=max&interval=1wk&includePrePost=false`, { src: "etf", tries: 2 });
-    if (!txt) continue;
-    try {
-      const res = JSON.parse(txt).chart.result[0], q = res.indicators.quote[0], adj = (res.indicators.adjclose || [{}])[0].adjclose;
-      const bars = [];
-      res.timestamp.forEach((t, k) => { if (q.close[k] != null && q.open[k] != null) bars.push([t, +q.open[k].toFixed(4), +q.high[k].toFixed(4), +q.low[k].toFixed(4), +q.close[k].toFixed(4), q.volume[k] || 0, adj && adj[k] != null ? +adj[k].toFixed(4) : null]); });
-      return bars;
-    } catch (e) { note("etf", `${sym}: kunde inte läsa svaret (${e.message})`); }
-  }
-  return null;
-}
-async function etfs() {
-  const out = {};
-  for (const s of [WORLD, ...AREAS.map(a => a[3])]) {
-    const b = await yahoo(s);
-    if (b && b.length > 20) { out[s] = b; note("etf", `${s}: ${b.length} veckor från ${new Date(b[0][0] * 1000).toISOString().slice(0, 10)}`); }
-    else note("etf", `${s}: ingen data`);
-    await sleep(800);
-  }
-  wr("etf.json", { fetched: new Date().toISOString(), cols: ["t", "o", "h", "l", "c", "v", "adj"], assets: out });
-  status.sources.etf.count = Object.keys(out).length;
-}
+export const WORLD = "SPY";   // jämförelse: S&P 500
+// fonder vars flöden hämtas: kartans SPDR-fonder + S&P 500 + kassafonden BIL (pengar som gömmer sig i statsskuldväxlar)
+export const SSGA_FUNDS = [...new Set([...AREAS.filter(a => a[4] === "ssga").map(a => a[3]), "SPY", "BIL"])];
 
 // ---------- 2. Riktiga flöden: SPDR-fondernas antal andelar (SSGA) ----------
 const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -117,7 +94,7 @@ async function ssga() {
   let XLSX;
   try { XLSX = (await import("xlsx")).default; } catch { note("ssga", "paketet xlsx saknas (npm i xlsx)"); return; }
   const old = rd(path.join(OUT, "ssga.json"), { funds: {} }), out = { fetched: new Date().toISOString(), cols: ["datum", "andelsvärde", "andelar"], funds: old.funds || {} };
-  for (const t of AREAS.filter(a => a[4]).map(a => a[4])) {
+  for (const t of SSGA_FUNDS) {
     const url = `https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/navhist-us-en-${t.toLowerCase()}.xlsx`;
     const buf = await get(url, { binary: true, src: "ssga" });
     if (!buf) { await sleep(1500); continue; }
@@ -232,27 +209,40 @@ async function tic() {
 // ---------- 5. Avanza: månadens köp- och säljlista ----------
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const strip = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n").replace(/<\/t[dh]>/gi, "\t").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#(\d+);/g, (m, c) => String.fromCharCode(+c)).replace(/[ \u00a0]+/g, " ");
+const PARSER = 3;   // höjs när tolkningen ändras: då läses sidor som misslyckats om
+const names = t => t.replace(/\s+(som|vilket|vilka|efter|trots|när|medan)\s+.*$/i, "").replace(/\s+(under|i|denna|den här)\s+(månaden|månad).*$/i, "").replace(/\s+och\s+/g, ", ").split(/\s*,\s*/).map(x => x.replace(/^(främst|framför allt|bland annat)\s+/i, "").replace(/[”"“]/g, "").trim()).filter(x => x && x.length < 60);
 function parseLists(html) {
-  // 1) tabell med två kolumner: Köper | Säljer (eller Mest köpta | Mest sålda)
+  const txt = strip(html).replace(/\s+/g, " ");
+  let buy = null, sell = null;
+  // nyare: "I juni nettoköper aktiespararna SpaceX, Micron Technology och EQT." / "I februari säljer aktiespararna främst Volvo B, Boliden och Lundin Gold."
+  let m = txt.match(/(?:netto)?köper\s+(?:aktie)?(?:spararna|sparare|kunderna|aktiespararna)\s+(?:främst\s+|framför allt\s+)?([^.!?]{3,160}?)\./i); if (m) buy = names(m[1]);
+  m = txt.match(/(?:netto)?säljer\s+(?:aktie)?(?:spararna|sparare|kunderna|aktiespararna)\s+(?:främst\s+|framför allt\s+)?([^.!?]{3,160}?)\./i); if (m) sell = names(m[1]);
+  // äldre: "Månadens köplista toppas av Tele2, följt av Telia Company och Intrum."
+  m = txt.match(/köplista(?:n)?\s+toppas\s+av\s+([^.!?]{2,80}?)(?:,?\s+följt\s+av\s+([^.!?]{2,120}?))?\./i); if (m && !buy) buy = names(m[1] + (m[2] ? ", " + m[2] : ""));
+  m = txt.match(/säljlista(?:n)?\s+toppas\s+av\s+([^.!?]{2,80}?)(?:,?\s+följt\s+av\s+([^.!?]{2,120}?))?\./i); if (m && !sell) sell = names(m[1] + (m[2] ? ", " + m[2] : ""));
+  // tabell med två kolumner (finns på en del sidor): ger hela topp 10
   for (const t of html.matchAll(/<table[\s\S]*?<\/table>/gi)) {
     const rows = [...t[0].matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(r => [...r[0].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => strip(c[1]).trim()));
     const h = rows.findIndex(r => r.length >= 2 && /k[öo]p/i.test(r[0]) && /s[äa]lj|s[åa]ld/i.test(r[1]));
-    if (h >= 0) {
-      const body = rows.slice(h + 1).filter(r => r.length >= 2 && (r[0] || r[1]));
-      if (body.length >= 3) return { buy: body.map(r => r[0]).filter(Boolean), sell: body.map(r => r[1]).filter(Boolean) };
-    }
+    if (h >= 0) { const body = rows.slice(h + 1).filter(r => r.length >= 2 && (r[0] || r[1])); if (body.length >= 3) { buy = body.map(r => r[0]).filter(Boolean); sell = body.map(r => r[1]).filter(Boolean); } }
   }
-  // 2) text: rubriken följd av rader med två namn
-  const txt = strip(html), m = txt.match(/(Köper|Mest köpta)\s*\t?\s*(Säljer|Mest sålda)\s*\n([\s\S]{0,1500})/i);
-  if (m) {
-    const lines = m[3].split("\n").map(s => s.trim()).filter(Boolean).slice(0, 12), buy = [], sell = [];
-    for (const ln of lines) { const p = ln.split(/\t| {2,}/).map(s => s.trim()).filter(Boolean); if (p.length === 2) { buy.push(p[0]); sell.push(p[1]); } else break; }
-    if (buy.length >= 3) return { buy, sell };
-  }
-  return null;
+  return (buy && buy.length) || (sell && sell.length) ? { buy: buy || [], sell: sell || [] } : null;
+}
+function pubMonth(html, slug, fallback) {   // månaden listan gäller: månadsnamnet i rubriken, året från publiceringsdatum
+  let y = null, pm = null, day = 15, m;
+  if ((m = html.match(/"datePublished"\s*:\s*"(\d{4})-(\d\d)-(\d\d)/)) || (m = html.match(/article:published_time"\s+content="(\d{4})-(\d\d)-(\d\d)/)) || (m = html.match(/datetime="(\d{4})-(\d\d)-(\d\d)/))) { y = +m[1]; pm = +m[2]; day = +m[3]; }
+  if (!y && (m = strip(html).match(/(\d{1,2}) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) (20\d\d) \d\d:\d\d/i))) { y = +m[3]; pm = MONTHS.indexOf(m[2].toLowerCase()) + 1; day = +m[1]; }
+  if (!y && fallback) { y = +fallback.slice(0, 4); pm = +fallback.slice(5, 7); }
+  if (!y) return null;
+  const sm = MONTHS.findIndex(mn => slug.startsWith(mn)) + 1;
+  if (sm) return `${sm > pm ? y - 1 : y}-${String(sm).padStart(2, "0")}`;
+  if (day <= 10) { pm -= 1; if (!pm) { pm = 12; y -= 1; } }   // publicerat i början av månaden: gäller månaden innan
+  return `${y}-${String(pm).padStart(2, "0")}`;
 }
 async function avanza() {
-  const old = rd(path.join(OUT, "avanza.json"), { months: {} }), out = { fetched: new Date().toISOString(), months: old.months || {}, misses: old.misses || {} };
+  let old = rd(path.join(OUT, "avanza.json"), { months: {} });
+  if (old.parser !== PARSER) old = { months: {}, misses: Object.fromEntries(Object.entries(old.misses || {}).filter(([k]) => k.startsWith("cision-"))) };   // ny tolkning: läs om sidorna
+  const out = { fetched: new Date().toISOString(), parser: PARSER, months: old.months || {}, misses: old.misses || {} };
   const cand = new Map();   // url -> månad (ÅÅÅÅ-MM för pressmeddelandet)
   // a) Cision (äldre pressmeddelanden), månad för månad via sitemaps
   const now = new Date();
@@ -266,7 +256,7 @@ async function avanza() {
     let n = 0;
     for (const mm of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       const loc = mm[1], p = loc.match(/\/se\/(avanza[^/]*)\/r\/([^,]+),c\d+/);
-      if (p && (MONTHS.some(mn => p[2].startsWith(mn)) || /privat|sparar|aktiehandel|kop|salj/.test(p[2]))) { cand.set(loc, ym); n++; }
+      if (p && (MONTHS.some(mn => p[2].startsWith(mn)) || /sparar/.test(p[2])) && !/manadsstatistik|monthly|fond|rapport|kvartal|bokslut|delars|arsstamma|kallelse/.test(p[2])) { cand.set(loc, ym); n++; }
     }
     if (Date.UTC(y, m, 1) < Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)) out.misses["cision-" + ym] = n ? "klar" : "inga";
     await sleep(400);
@@ -278,31 +268,29 @@ async function avanza() {
     let n = 0;
     for (const m of html.matchAll(/href="(\/a\/avanza-bank-holding\/[^"?#]+)"/g)) {
       const slug = m[1].split("/").pop();
-      if (MONTHS.some(mn => slug.startsWith(mn)) && !/fond/.test(slug)) { cand.set(new URL(m[1], "https://mfn.se").href, null); n++; }
+      if ((MONTHS.some(mn => slug.startsWith(mn)) || /sparar/.test(slug)) && !/fond|manadsstatistik|monthly-statistics/.test(slug)) { cand.set(new URL(m[1], "https://mfn.se").href, null); n++; }
     }
     note("avanza", `MFN-lista ${listUrl}: ${n} möjliga`);
     if (n) break;
   }
-  let ok = 0, fail = 0, sample = null;
+  let ok = 0, fail = 0, sample = null; const debug = [];
   for (const [url, ym] of cand) {
     if (Object.values(out.months).some(x => x.url === url) || out.misses[url]) continue;
     const html = await get(url, { src: "avanza", tries: 2 }); if (!html) { out.misses[url] = "hämtning"; continue; }
-    const L = parseLists(html);
-    const dm = strip(html).match(/(\d{1,2}) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) (20\d\d)/i);
-    const month = dm ? `${dm[3]}-${String(MONTHS.indexOf(dm[2].toLowerCase()) + 1).padStart(2, "0")}` : ym;
-    if (L && month && L.buy.length >= 3) { out.months[month] = { url, buy: L.buy.slice(0, 10), sell: L.sell.slice(0, 10) }; ok++; }
-    else { out.misses[url] = "ingen lista"; fail++; if (!sample) sample = { url, text: strip(html).slice(0, 3000) }; }
+    const L = parseLists(html), slug = decodeURIComponent(url.split("/").pop().split(",")[0]), month = pubMonth(html, slug, ym);
+    if (L && month) { out.months[month] = { url, buy: L.buy.slice(0, 10), sell: L.sell.slice(0, 10) }; ok++; }
+    else { out.misses[url] = "ingen lista"; fail++; if (debug.length < 3 && /sparar/.test(slug)) debug.push({ url, text: strip(html).replace(/\s+/g, " ").slice(0, 4000) }); }
     await sleep(900);
   }
   note("avanza", `${ok} nya månader, ${fail} utan lista, totalt ${Object.keys(out.months).length} månader`);
-  if (sample) status.sources.avanza.sample = sample;
+  if (debug.length) status.sources.avanza.debug = debug;
   wr("avanza.json", out);
   status.sources.avanza.count = Object.keys(out.months).length;
 }
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const [k, fn] of [["etf", etfs], ["ssga", ssga], ["cot", cot], ["tic", tic], ["avanza", avanza]]) {
+  for (const [k, fn] of [["ssga", ssga], ["cot", cot], ["tic", tic], ["avanza", avanza]]) {
     if (!want(k)) continue;
     status.sources[k] = status.sources[k] || { log: [] };
     try { await fn(); } catch (e) { note(k, `fel: ${e.stack || e.message}`); }
