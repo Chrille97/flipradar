@@ -59,6 +59,8 @@ function localSeries(sym) {   // Flipradars egen kursdata: lång historik (nimbu
 function areas(SS) {
   const Wd = SS[WORLD] && SS[WORLD].weekly;
   if (!Wd) return { list: [], asof: null };
+  const lastDay = new Map(); for (const r of SS[WORLD].rows) lastDay.set(wkey(dsec(r[0])), r[0]);   // vecka → sista handelsdag
+  const dateOf = q => lastDay.get(q) || friday(q);
   const last = Math.max(...Wd.keys());
   const list = [];
   for (const [key, name, group, sym, src] of AREAS) {
@@ -68,11 +70,18 @@ function areas(SS) {
     const pt = q => { const x = rel(q, 13), y = rel(q, 4); return x == null || y == null ? null : [x, y]; };
     let q0 = last; while (q0 > last - 3 && !pt(q0)) q0--;
     const now = pt(q0); if (!now) continue;
-    const trail = []; for (let k = 8; k >= 0; k--) { const p = pt(q0 - k); if (p) trail.push([r1(p[0]), r1(p[1])]); }
+    const trail = []; for (let k = 8; k >= 0; k--) { const p = pt(q0 - k); if (p) trail.push([r1(p[0]), r1(p[1]), dateOf(q0 - k)]); }
     const back = pt(q0 - 3) || now, ahead = [2 * now[0] - back[0], 2 * now[1] - back[1]], then = pt(q0 - 13);
     const own = n => { const a = P.get(q0), b = P.get(q0 - n); return a && b ? a / b - 1 : null; };
+    // historik för tidsflikarna: läget vid varje månadsslut (sista veckan i månaden) från 2021 och framåt, plus senaste veckan
+    const hist = [];
+    for (let q = wkey(Date.UTC(2021, 0, 4) / 1000); q <= q0; q++) {
+      const d = dateOf(q), dn = dateOf(q + 1);
+      if (q !== q0 && d.slice(0, 7) === dn.slice(0, 7)) continue;
+      const p = pt(q); if (p) hist.push([r1(p[0]), r1(p[1]), d]);
+    }
     list.push({ key, name, group, sym, src, x: r1(now[0]), y: r1(now[1]), quad: QUAD(now[0], now[1]), heading: QUAD(ahead[0], ahead[1]),
-      quad13: then ? QUAD(then[0], then[1]) : null, chg4: r1(own(4)), chg13: r1(own(13)), chg52: r1(own(52)), trail, asof: friday(q0) });
+      quad13: then ? QUAD(then[0], then[1]) : null, chg4: r1(own(4)), chg13: r1(own(13)), chg52: r1(own(52)), trail, hist, asof: dateOf(q0) });
   }
   return { list, asof: SS[WORLD].rows.at(-1)[0] };
 }
