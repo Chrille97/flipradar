@@ -209,8 +209,8 @@ async function tic() {
 // ---------- 5. Avanza: månadens köp- och säljlista ----------
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const strip = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n").replace(/<\/t[dh]>/gi, "\t").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#(\d+);/g, (m, c) => String.fromCharCode(+c)).replace(/[ \u00a0]+/g, " ");
-const PARSER = 3;   // höjs när tolkningen ändras: då läses sidor som misslyckats om
-const names = t => t.replace(/\s+(som|vilket|vilka|efter|trots|när|medan)\s+.*$/i, "").replace(/\s+(under|i|denna|den här)\s+(månaden|månad).*$/i, "").replace(/\s+och\s+/g, ", ").split(/\s*,\s*/).map(x => x.replace(/^(främst|framför allt|bland annat)\s+/i, "").replace(/[”"“]/g, "").trim()).filter(x => x && x.length < 60);
+const PARSER = 4;   // höjs när tolkningen ändras: då läses sidor som misslyckats om
+const names = t => t.replace(/\s+(som|vilket|vilka|efter|trots|när|medan)\s+.*$/i, "").replace(/\s+(under|i|denna|den här)\s+(månaden|månad).*$/i, "").replace(/\s+och\s+/g, ", ").split(/\s*,\s*/).map(x => x.replace(/^\d+\.\s*/, "").replace(/^(främst|framför allt|bland annat)\s+/i, "").replace(/[”"“]/g, "").trim()).filter(x => x && x.length < 60);
 function parseLists(html) {
   const txt = strip(html).replace(/\s+/g, " ");
   let buy = null, sell = null;
@@ -224,7 +224,7 @@ function parseLists(html) {
   for (const t of html.matchAll(/<table[\s\S]*?<\/table>/gi)) {
     const rows = [...t[0].matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(r => [...r[0].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => strip(c[1]).trim()));
     const h = rows.findIndex(r => r.length >= 2 && /k[öo]p/i.test(r[0]) && /s[äa]lj|s[åa]ld/i.test(r[1]));
-    if (h >= 0) { const body = rows.slice(h + 1).filter(r => r.length >= 2 && (r[0] || r[1])); if (body.length >= 3) { buy = body.map(r => r[0]).filter(Boolean); sell = body.map(r => r[1]).filter(Boolean); } }
+    if (h >= 0) { const body = rows.slice(h + 1).filter(r => r.length >= 2 && (r[0] || r[1])); if (body.length >= 3) { const cl = x => x.replace(/^\d+\.\s*/, ""); buy = body.map(r => cl(r[0])).filter(Boolean); sell = body.map(r => cl(r[1])).filter(Boolean); } }
   }
   return (buy && buy.length) || (sell && sell.length) ? { buy: buy || [], sell: sell || [] } : null;
 }
@@ -241,7 +241,7 @@ function pubMonth(html, slug, fallback) {   // månaden listan gäller: månadsn
 }
 async function avanza() {
   let old = rd(path.join(OUT, "avanza.json"), { months: {} });
-  if (old.parser !== PARSER) old = { months: {}, misses: Object.fromEntries(Object.entries(old.misses || {}).filter(([k]) => k.startsWith("cision-"))) };   // ny tolkning: läs om sidorna
+  if (old.parser !== PARSER) old = { months: {}, misses: {} };   // ny tolkning: läs om alla sidor (även Cisions äldre månader)
   const out = { fetched: new Date().toISOString(), parser: PARSER, months: old.months || {}, misses: old.misses || {} };
   const cand = new Map();   // url -> månad (ÅÅÅÅ-MM för pressmeddelandet)
   // a) Cision (äldre pressmeddelanden), månad för månad via sitemaps
