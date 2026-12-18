@@ -105,16 +105,16 @@
 
   <section class="card" aria-labelledby="hMap">
     <h2 id="hMap">Kartan</h2>
-    <p class="lead">Varje prick är ett område. Läget visar hur området har gått jämfört med hela världens aktier. Svansen visar var det har varit de senaste 8 veckorna, och områdena brukar röra sig medsols mellan rutorna.</p>
+    <p class="lead">Varje prick är ett område. Läget visar hur området har gått jämfört med den amerikanska börsen (S&amp;P 500), som är världens största aktiemarknad. Svansen visar var det har varit de senaste 8 veckorna, och områdena brukar röra sig medsols mellan rutorna.</p>
     <details class="how"><summary>Så läser du kartan</summary>
-      <p><b>Åt höger:</b> området har gått bättre än världen de senaste 3 månaderna. Där har pengarna varit.<br>
-      <b>Uppåt:</b> området har gått bättre än världen de senaste 4 veckorna. Dit flyttar pengarna nu.</p>
+      <p><b>Åt höger:</b> området har gått bättre än S&amp;P 500 de senaste 3 månaderna. Där har pengarna varit.<br>
+      <b>Uppåt:</b> området har gått bättre än S&amp;P 500 de senaste 4 veckorna. Dit flyttar pengarna nu.</p>
       <p><b>Förbättras</b> (uppe till vänster): har legat efter, men pengarna börjar komma.<br>
       <b>Ledande</b> (uppe till höger): pengarna är här och fortsätter in.<br>
       <b>Avtagande</b> (nere till höger): har gått bra, men pengarna börjar lämna.<br>
       <b>Eftersläpande</b> (nere till vänster): pengarna har lämnat.</p>
       <p><b>På väg</b> är svansens riktning de senaste 3 veckorna framskriven lika långt. Det är en gissning, inte en prognos. Se rutan om testet längst ner.</p>
-      <p>Kartan bygger på kursen i fonder som följer varje område, jämfört med världsindexet ACWI. Kursrörelser visar var pengarna har gått, men inte hur mycket pengar som flyttats. Riktiga in- och utflöden finns för de amerikanska branschfonderna i tabellen längre ner.</p>
+      <p>Kartan bygger på kursen i fonder som följer varje område, jämfört med S&amp;P 500. För regionerna betyder det att pengar flyttar mellan USA och resten av världen. Kursrörelser visar var pengarna har gått, men inte hur mycket pengar som flyttats. Riktiga in- och utflöden finns för de amerikanska branschfonderna i tabellen längre ner.</p>
     </details>
     <div class="chips" role="group" aria-label="Visa" id="chips"></div>
     <div class="mapbox" id="mapbox"><p class="msg">Laddar kartan…</p></div>
@@ -122,14 +122,14 @@
   </section>
 
   <section class="moves" aria-label="Sammanfattning">
-    <div class="card"><h2>Pengarna kommer in</h2><p class="lead">Bättre än världen de senaste 4 veckorna</p><ul id="mIn"></ul></div>
-    <div class="card"><h2>Pengarna lämnar</h2><p class="lead">Sämre än världen de senaste 4 veckorna</p><ul id="mOut"></ul></div>
+    <div class="card"><h2>Pengarna kommer in</h2><p class="lead">Bättre än S&amp;P 500 de senaste 4 veckorna</p><ul id="mIn"></ul></div>
+    <div class="card"><h2>Pengarna lämnar</h2><p class="lead">Sämre än S&amp;P 500 de senaste 4 veckorna</p><ul id="mOut"></ul></div>
     <div class="card"><h2>På väg (gissning)</h2><p class="lead">Områden som rör sig mot en ny ruta</p><ul id="mNext"></ul></div>
   </section>
 
   <section class="card" aria-labelledby="hAll">
     <details class="how" id="allBox"><summary><h2 id="hAll" style="display:inline">Alla områden i siffror</h2></summary>
-    <p class="lead" style="margin-top:8px">Jämfört med världsindexet ACWI. Procentenheter = hur mycket bättre (+) eller sämre (−) än världen. Tryck på en rad för att se området på kartan.</p>
+    <p class="lead" style="margin-top:8px">Jämfört med S&amp;P 500. Procentenheter = hur mycket bättre (+) eller sämre (−) än S&amp;P 500. Tryck på en rad för att se området på kartan.</p>
     <div class="scroll"><table class="tbl stack" id="tAll"></table></div></details>
   </section>
 
@@ -154,7 +154,7 @@
 
   <section class="card test" aria-labelledby="hTest">
     <h2 id="hTest">Är kartan en prognos?</h2>
-    <div id="testBox" class="lead"></div>
+    <div id="testBox"></div>
   </section>
 
   <section class="card srcs" aria-label="Källor" id="srcBox"></section>
@@ -206,7 +206,7 @@
     const X = v => pad.l + (Math.max(-xm, Math.min(xm, v)) + xm) / (2 * xm) * (W - pad.l - pad.r);
     const Y = v => pad.t + (ym - Math.max(-ym, Math.min(ym, v))) / (2 * ym) * (H - pad.t - pad.b);
     const cx = X(0), cy = Y(0), small = W < 560;
-    let s = `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta över områdenas läge jämfört med världen">`;
+    let s = `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta över områdenas läge jämfört med S&amp;P 500">`;
     // rutor
     const quads = [["forbattras", pad.l, pad.t, cx - pad.l, cy - pad.t, "start", "top"], ["ledande", cx, pad.t, W - pad.r - cx, cy - pad.t, "end", "top"],
                    ["avtagande", cx, cy, W - pad.r - cx, H - pad.b - cy, "end", "bot"], ["eftersl", pad.l, cy, cx - pad.l, H - pad.b - cy, "start", "bot"]];
@@ -217,8 +217,8 @@
       if (!small) s += `<text class="qsub" x="${tx}" y="${ty + 14}" text-anchor="${anc}">${Q[k].t}</text>`;
     }
     s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)"/><line y1="${pad.t}" y2="${H - pad.b}" x1="${cx}" x2="${cx}" stroke="var(--line-strong)"/>`;
-    s += `<text class="axis" x="${W - pad.r}" y="${H - 10}" text-anchor="end">${small ? "→ bättre än världen, 3 mån" : `→ bättre än världen senaste 3 mån (±${Math.round(xm)} procentenheter i kanten)`}</text>`;
-    s += `<text class="axis" x="${pad.l}" y="${16}">${small ? "↑ bättre än världen, 4 veckor" : `↑ bättre än världen senaste 4 veckorna (±${Math.round(ym)} i kanten)`}</text>`;
+    s += `<text class="axis" x="${W - pad.r}" y="${H - 10}" text-anchor="end">${small ? "→ bättre än S&amp;P 500, 3 mån" : `→ bättre än S&amp;P 500 senaste 3 mån (±${Math.round(xm)} procentenheter i kanten)`}</text>`;
+    s += `<text class="axis" x="${pad.l}" y="${16}">${small ? "↑ bättre än S&amp;P 500, 4 veckor" : `↑ bättre än S&amp;P 500 senaste 4 veckorna (±${Math.round(ym)} i kanten)`}</text>`;
     // medsols pil runt mitten
     const r = Math.min(28, (H - pad.t - pad.b) / 8);
     s += `<path d="M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}" fill="none" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#arr)"/>`;
@@ -274,8 +274,8 @@
 
   function sentence(a) {
     const x = a.x, y = a.y, z = v => Math.abs(v) < 0.05;
-    const p3 = z(x) ? "gått ungefär som världen de senaste 3 månaderna" : `${x > 0 ? "gått bättre" : "gått sämre"} än världen de senaste 3 månaderna (${fmt(x)} procentenheter)`;
-    const p4 = z(y) ? "och ungefär som världen de senaste 4 veckorna" : `${z(x) || (x > 0) === (y > 0) ? "och" : "men"} ${y > 0 ? "bättre" : "sämre"} de senaste 4 veckorna (${fmt(y)})`;
+    const p3 = z(x) ? "gått ungefär som S&P 500 de senaste 3 månaderna" : `${x > 0 ? "gått bättre" : "gått sämre"} än S&P 500 de senaste 3 månaderna (${fmt(x)} procentenheter)`;
+    const p4 = z(y) ? "och ungefär som S&P 500 de senaste 4 veckorna" : `${z(x) || (x > 0) === (y > 0) ? "och" : "men"} ${y > 0 ? "bättre" : "sämre"} de senaste 4 veckorna (${fmt(y)})`;
     return `${esc(a.name)} har ${p3} ${p4}: ${Q[a.quad].t}.`;
   }
   function showDetail(k) {
@@ -307,10 +307,10 @@
   function tableAll() {
     const A = [...K.areas].sort((a, b) => b.y - a.y);
     $("tAll").innerHTML = `<thead><tr><th>Område</th><th>Läge nu</th><th>Läge för 3 mån sedan</th><th>På väg (gissning)</th>
-      <th class="num">Mot världen, senaste 3 mån (procentenheter)</th><th class="num">Mot världen, senaste 4 veckor (procentenheter)</th><th class="num">Kursutveckling, senaste 4 veckor</th><th class="num">Nettoflöde in i fonden, senaste 4 veckor (% av fondens kapital)</th></tr></thead><tbody>` +
+      <th class="num">Mot S&amp;P 500, senaste 3 mån (procentenheter)</th><th class="num">Mot S&amp;P 500, senaste 4 veckor (procentenheter)</th><th class="num">Kursutveckling, senaste 4 veckor</th><th class="num">Nettoflöde in i fonden, senaste 4 veckor (% av fondens kapital)</th></tr></thead><tbody>` +
       A.map(a => `<tr class="click" data-k="${a.key}"><td class="name" data-l="">${esc(a.name)} <span class="mut">${esc(a.sym)}</span></td>
         <td data-l="Läge nu">${qtag(a.quad)}</td><td data-l="För 3 mån sedan">${qtag(a.quad13)}</td><td data-l="På väg (gissning)">${a.heading !== a.quad ? qtag(a.heading) : '<span class="mut">stannar</span>'}</td>
-        <td class="num ${cls(a.x)}" data-l="Mot världen 3 mån">${fmt(a.x)}</td><td class="num ${cls(a.y)}" data-l="Mot världen 4 v">${fmt(a.y)}</td>
+        <td class="num ${cls(a.x)}" data-l="Mot S&amp;P 500, 3 mån">${fmt(a.x)}</td><td class="num ${cls(a.y)}" data-l="Mot S&amp;P 500, 4 v">${fmt(a.y)}</td>
         <td class="num ${cls(a.chg4)}" data-l="Kurs 4 v">${fmt(a.chg4, 1, " %")}</td><td class="num ${a.flow ? cls(a.flow.pct4) : "mut"}" data-l="Nettoflöde 4 v">${a.flow ? fmt(a.flow.pct4, 1, " %") : "–"}</td></tr>`).join("") + `</tbody>`;
   }
   $("tAll").addEventListener("click", e => {
@@ -326,8 +326,12 @@
       A.map(a => { const f = a.flow; return `<tr><td class="name">${esc(a.name)} <span class="mut">${esc(a.spdr)}</span></td>
         <td class="num ${cls(f.usd4)}" data-l="4 veckor (mdr $)">${fmt(f.usd4 / 1000, 2)}</td><td class="num ${cls(f.pct4)}" data-l="4 veckor (% av fonden)">${fmt(f.pct4, 1, " %")}</td>
         <td class="num ${cls(f.usd13)}" data-l="13 veckor (mdr $)">${fmt(f.usd13 / 1000, 2)}</td><td class="num ${cls(f.pct13)}" data-l="13 veckor (% av fonden)">${fmt(f.pct13, 1, " %")}</td>
+        <td class="num" data-l="Fondens storlek (mdr $)">${(f.aum / 1000).toFixed(1).replace(".", ",")}</td></tr>`; }).join("") +
+      (K.extraFlows || []).map(e => { const f = e.flow; return `<tr><td class="name"><span class="mut">${esc(e.name)}</span> <span class="mut">${esc(e.sym)}</span></td>
+        <td class="num ${cls(f.usd4)}" data-l="4 veckor (mdr $)">${fmt(f.usd4 / 1000, 2)}</td><td class="num ${cls(f.pct4)}" data-l="4 veckor (% av fonden)">${fmt(f.pct4, 1, " %")}</td>
+        <td class="num ${cls(f.usd13)}" data-l="13 veckor (mdr $)">${fmt(f.usd13 / 1000, 2)}</td><td class="num ${cls(f.pct13)}" data-l="13 veckor (% av fonden)">${fmt(f.pct13, 1, " %")}</td>
         <td class="num" data-l="Fondens storlek (mdr $)">${(f.aum / 1000).toFixed(1).replace(".", ",")}</td></tr>`; }).join("") + `</tbody></table>
-      <p class="note">Senaste dag med data: ${esc(A[0].flow.asof)}. Forskning visar att stora inflöden ofta kommer efter att kursen redan stigit, och att de inte säger att uppgången fortsätter.</p>`;
+      <p class="note">Senaste dag med data: ${esc(A[0].flow.asof)}. Grå rader är jämförelser: pengar in i hela USA-börsen och in i kassa (statsskuldväxlar). Testat 2006–2026: branscherna med störst inflöde gick inte bättre efteråt, snarare något sämre.</p>`;
   }
   function spark(v) {
     const w = 90, h = 22, ok = v.filter(x => x != null); if (ok.length < 2) return "";
@@ -361,11 +365,12 @@
     const S = K.sources || {}, d = K.fetched ? new Date(K.fetched).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" }) : "–";
     const n = k => (S[k] && S[k].count) || 0;
     $("srcBox").innerHTML = `<h2>Källor</h2>
-      <div>Fondkurser: Yahoo Finance, ${n("etf")} fonder, veckodata.</div>
-      <div>Riktiga fondflöden: State Street (SPDR), ${n("ssga")} branschfonder, antal andelar per dag.</div>
-      <div>Terminspositioner: CFTC Commitments of Traders, ${n("cot")} marknader, varje vecka.</div>
+      <div>Kurs och riktiga fondflöden: State Street (SPDR-fonderna), ${n("ssga")} fonder, andelsvärde och antal andelar per dag sedan 2006.</div>
+      <div>Halvledare, mjukvara, råvaror, räntor och Bitcoin: Flipradars egen kursdata.</div>
+      <div>Terminspositioner: CFTC Commitments of Traders, ${n("cot")} marknader, varje vecka sedan 2006.</div>
       <div>Svenska spararna: Avanzas pressmeddelanden, ${n("avanza")} månader.</div>
-      <div>Utlandets köp av amerikanska värdepapper: TIC (USA:s finansdepartement), ${n("tic")} filer sparade, visas när formatet är kontrollerat.</div>
+      <div>Utlandets köp av amerikanska värdepapper per land (TIC): sparat, men Federal Reserves fil slutar i juli 2025 och visas därför inte.</div>
+      <div>Yahoo används inte för kartan, eftersom deras robots.txt inte tillåter automatisk hämtning.</div>
       <div>Allt är gratis offentlig data. Hämtat ${esc(d)}. Uppdateras varje lördag.</div>`;
   }
 
