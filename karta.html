@@ -52,6 +52,42 @@
   .pt { cursor: pointer; }
   .pt text { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
   .pt.dim { opacity: .18; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-top: 12px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 5px 12px; border-radius: 6px; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-selected="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+  .period-note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .chipw { display: inline-flex; align-items: center; gap: 3px; }
+  .info { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); font: 600 11px/1 var(--font-ui); padding: 0; flex: none; }
+  .info:hover { color: var(--text); border-color: var(--muted); }
+  #pop { position: fixed; z-index: 20; width: min(440px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+  #pop[hidden] { display: none; }
+  #pop h4 { margin: 0 0 4px; font: 600 12px/1.3 var(--font-cond); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  #pop p { margin: 0 0 8px; color: var(--muted); }
+  #pop dl { margin: 0 0 8px; display: grid; gap: 2px 0; }
+  #pop dt { font-weight: 600; margin-top: 6px; } #pop dd { margin: 0; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  .legend i { display: inline-block; width: 20px; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+  .radarwrap { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .radarwrap { grid-template-columns: minmax(0, 1fr); } }
+  .rbox { position: relative; }
+  svg.radar { display: block; width: 100%; height: auto; }
+  svg.radar text { font-family: var(--font-ui); }
+  .rring { font-size: 10px; fill: var(--faint); font-family: var(--font-num) !important; }
+  .rlab { font-size: 11px; fill: var(--muted); }
+  @media (max-width: 520px) { .rlab { font-size: 10px; } } .rlab.on { fill: var(--text); font-weight: 600; }
+  .rhit { cursor: pointer; }
+  .rtip { position: absolute; pointer-events: none; background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.5; white-space: nowrap; z-index: 5; }
+  .rtip[hidden] { display: none; }
+  .rside h3 { margin: 4px 0 6px; font: 600 12px/1.3 var(--font-cond); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .rl { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+  .rl li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .rl li .v { font-family: var(--font-num); }
+  .dlab { font-size: 10px; fill: var(--muted); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; font-family: var(--font-num); }
+  .trailtbl { margin-top: 8px; border-collapse: collapse; font-size: 12px; }
+  .trailtbl th { text-align: left; font: 600 11px/1.3 var(--font-cond); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 3px 10px 3px 0; }
+  .trailtbl td { padding: 3px 10px 3px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+  .trailtbl td.num { font-family: var(--font-num); text-align: right; }
   .detail { margin-top: 10px; min-height: 54px; font-size: 13px; color: var(--muted); }
   .detail b { color: var(--text); }
   .detail .row { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
@@ -113,18 +149,28 @@
       <b>Ledande</b> (uppe till höger): pengarna är här och fortsätter in.<br>
       <b>Avtagande</b> (nere till höger): har gått bra, men pengarna börjar lämna.<br>
       <b>Eftersläpande</b> (nere till vänster): pengarna har lämnat.</p>
+      <p><b>Tidsram:</b> Senaste 8 veckorna visar läget nu. Väljer du ett år visar pricken läget i slutet av året och svansen hela året, månad för månad.</p>
       <p>Skalan blir tätare längre ut från mitten, så att ett område med en mycket stor rörelse inte trycker ihop alla andra. Rutan prickarna ligger i stämmer alltid.</p>
       <p><b>På väg</b> är svansens riktning de senaste 3 veckorna framskriven lika långt. Det är en gissning, inte en prognos. Se rutan om testet längst ner.</p>
       <p>Kartan bygger på kursen i fonder som följer varje område, jämfört med S&amp;P 500. För regionerna betyder det att pengar flyttar mellan USA och resten av världen. Kursrörelser visar var pengarna har gått, men inte hur mycket pengar som flyttats. Riktiga in- och utflöden finns för de amerikanska branschfonderna i tabellen längre ner.</p>
     </details>
+    <div class="seg" role="tablist" aria-label="Tidsram" id="periods"></div>
+    <p class="period-note" id="periodNote"></p>
     <div class="chips" role="group" aria-label="Visa" id="chips"></div>
     <div class="mapbox" id="mapbox"><p class="msg">Laddar kartan…</p></div>
     <div class="detail" id="detail" aria-live="polite">Tryck på en prick för att se detaljer.</div>
   </section>
 
+  <section class="card" aria-labelledby="hRadar">
+    <h2 id="hRadar">Läget i ett diagram</h2>
+    <p class="lead">Samma områden och tidsram som kartan. Ju längre ut, desto bättre än S&amp;P 500. Den streckade ringen betyder samma som S&amp;P 500.</p>
+    <div class="legend"><span><i style="border-color:#d9a84e"></i>Senaste 4 veckorna mot S&amp;P 500 (dit pengarna flyttar nu)</span><span><i style="border-color:#8b95a3;border-top-style:dashed"></i>Senaste 3 månaderna mot S&amp;P 500 (där pengarna har varit)</span></div>
+    <div class="radarwrap"><div class="rbox" id="radarbox"></div><div id="radarSide" class="rside"></div></div>
+  </section>
+
   <section class="moves" aria-label="Sammanfattning">
-    <div class="card"><h2>Pengarna kommer in</h2><p class="lead">Bättre än S&amp;P 500 de senaste 4 veckorna</p><ul id="mIn"></ul></div>
-    <div class="card"><h2>Pengarna lämnar</h2><p class="lead">Sämre än S&amp;P 500 de senaste 4 veckorna</p><ul id="mOut"></ul></div>
+    <div class="card"><h2>Pengarna kommer in</h2><p class="lead">Just nu: bättre än S&amp;P 500 de senaste 4 veckorna</p><ul id="mIn"></ul></div>
+    <div class="card"><h2>Pengarna lämnar</h2><p class="lead">Just nu: sämre än S&amp;P 500 de senaste 4 veckorna</p><ul id="mOut"></ul></div>
     <div class="card"><h2>På väg (gissning)</h2><p class="lead">Områden som rör sig mot en ny ruta</p><ul id="mNext"></ul></div>
   </section>
 
@@ -160,6 +206,7 @@
 
   <section class="card srcs" aria-label="Källor" id="srcBox"></section>
 </div>
+<div id="pop" role="dialog" aria-label="Vad ingår" hidden></div>
 
 <script>
 (() => {
@@ -171,47 +218,129 @@
     eftersl: { n: "Eftersläpande", t: "pengarna har lämnat", c: "var(--bear)", hex: "#ef5670" },
   };
   const FILTERS = [
-    ["bransch", "Branscher", ["tech", "semi", "soft", "comm", "fin", "re", "ind", "def", "mat", "energy", "disc", "stap", "health", "util"]],
-    ["region", "Regioner", ["us", "eu", "se", "jp", "cn", "in", "em"]],
+    ["bransch", "Branscher", ["tech", "semi", "soft", "comm", "fin", "re", "ind", "def", "mat", "metals", "energy", "disc", "stap", "health", "util"]],
+    ["region", "Regioner", ["eu", "cn", "em", "exus"]],
     ["hamn", "Råvaror, räntor och krypto", ["gold", "silver", "copper", "uran", "bonds", "btc"]],
     ["alla", "Alla", null],
   ];
+  // vad varje område innehåller (exempel på innehav kan ändras över tid)
+  const DESC = {
+    tech: "Fonden XLK: amerikanska teknikbolag i S&P 500. Störst är Nvidia, Apple och Microsoft.",
+    semi: "Fonden SMH: världens största halvledarbolag, bland annat Nvidia, TSMC och Broadcom.",
+    soft: "Fonden IGV: amerikanska mjukvarubolag, bland annat Microsoft, Oracle, Salesforce och Palantir.",
+    comm: "Fonden XLC: media, telekom och internet i S&P 500, bland annat Meta, Alphabet (Google) och Netflix.",
+    fin: "Fonden XLF: banker, försäkring och betalningar i S&P 500, bland annat Berkshire Hathaway, JPMorgan och Visa.",
+    re: "Fonden XLRE: fastighetsbolag i S&P 500, bland annat Prologis, American Tower och Welltower.",
+    ind: "Fonden XLI: industribolag i S&P 500, bland annat GE Aerospace, Caterpillar och RTX.",
+    def: "Fonden XAR: amerikanska flyg- och försvarsbolag, alla med ungefär lika stor vikt.",
+    mat: "Fonden XLB: material i S&P 500 (kemi, gruvor, förpackningar), bland annat Linde och Sherwin-Williams.",
+    metals: "Fonden XME: amerikanska gruv- och metallbolag (stål, aluminium, guld, koppar), alla med ungefär lika stor vikt.",
+    energy: "Fonden XLE: olje- och gasbolag i S&P 500. Störst är Exxon Mobil och Chevron.",
+    disc: "Fonden XLY: sällanköp i S&P 500 (handel, bilar, resor). Störst är Amazon och Tesla.",
+    stap: "Fonden XLP: dagligvaror i S&P 500, bland annat Walmart, Costco och Procter & Gamble.",
+    health: "Fonden XLV: hälsovård i S&P 500, bland annat Eli Lilly, Johnson & Johnson och UnitedHealth.",
+    util: "Fonden XLU: el- och kraftbolag i S&P 500, bland annat NextEra Energy och Constellation Energy.",
+    gold: "Fonden GLD: fysiskt guld i valv.",
+    silver: "Fonden SLV: fysiskt silver i valv.",
+    copper: "Fonden COPX: kopparbolag i hela världen, bland annat Freeport-McMoRan och Southern Copper.",
+    uran: "Fonden URA: uranbolag och kärnkraftsföretag, bland annat Cameco.",
+    bonds: "Fonden TLT: amerikanska statsobligationer med mer än 20 års löptid. Stiger när räntorna faller.",
+    btc: "Fonden IBIT: BlackRocks Bitcoin-fond som äger riktiga bitcoin. Finns sedan januari 2024.",
+    eu: "Fonden SPEU: Europas börsbolag, bland annat ASML, SAP och Novo Nordisk. Svenska bolag ingår.",
+    cn: "Fonden GXC: kinesiska börsbolag, bland annat Tencent och Alibaba.",
+    em: "Fonden SPEM: tillväxtmarknader, bland annat TSMC, Tencent och Samsung.",
+    exus: "Fonden CWI: alla världens börser utom USA, både rika länder och tillväxtmarknader.",
+  };
+  const GROUP = {
+    bransch: "Amerikanska branschfonder. Varje fond äger bolagen i en bransch, oftast i S&P 500. Kurs och riktiga flöden kommer från State Street, utom halvledare och mjukvara som kommer från Flipradars egen kursdata.",
+    region: "Fonder som äger börsbolag i en region. De jämförs med S&P 500, så kartan visar om pengarna går till eller från USA.",
+    hamn: "Fonder som äger fysiskt guld och silver, gruvbolag, långa amerikanska statsobligationer och bitcoin.",
+    alla: "Alla områden på kartan.",
+  };
+  const SHORT = { comm: "Media", fin: "Banker", metals: "Gruvor", energy: "Olja", util: "Kraft", bonds: "Räntor", em: "Tillväxt", exus: "Ej USA", disc: "Sällanköp", stap: "Dagligvaror", health: "Hälsovård", re: "Fastigheter" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (v, d = 1, unit = "") => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d).replace(".", ",") + unit;
   const cls = v => v == null ? "mut" : v > 0 ? "pos" : v < 0 ? "neg" : "mut";
   const qtag = k => k && Q[k] ? `<span class="q"><i style="background:${Q[k].c}"></i>${Q[k].n}</span>` : "–";
-  let K = null, filter = "bransch", sel = null;
+  const MN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  const dshort = d => d ? `${+d.slice(8, 10)} ${MN[+d.slice(5, 7) - 1]}` : "";
+  const dlong = d => d ? `${dshort(d)} ${d.slice(0, 4)}` : "";
+  const quadOf = (x, y) => x >= 0 ? (y >= 0 ? "ledande" : "avtagande") : (y >= 0 ? "forbattras" : "eftersl");
+  let K = null, filter = "bransch", sel = null, period = "nu";
   try { const f = localStorage.getItem("fr:kartaFilter"); if (f && FILTERS.some(x => x[0] === f)) filter = f; } catch (e) {}
+  try { const p = localStorage.getItem("fr:kartaPeriod"); if (p) period = p; } catch (e) {}
 
   function visible(a) {
     const F = FILTERS.find(x => x[0] === filter);
-    return !F[2] || F[2].includes(a.key);
+    return (!F[2] || F[2].includes(a.key)) && !!view(a);
   }
+  // läget för vald tidsram: "nu" = senaste 8 veckorna, annars ett år månad för månad
+  function view(a) {
+    if (period === "nu") return { path: a.trail, x: a.x, y: a.y, quad: a.quad, heading: a.heading, date: a.asof };
+    const path = (a.hist || []).filter(p => p[2].startsWith(period));
+    if (!path.length) return null;
+    const e = path.at(-1);
+    return { path, x: e[0], y: e[1], quad: quadOf(e[0], e[1]), heading: null, date: e[2] };
+  }
+  const plabel = d => period === "nu" ? dshort(d) : MN[+d.slice(5, 7) - 1];
+  function periods() {
+    const yrs = [...new Set(K.areas.flatMap(a => (a.hist || []).map(p => p[2].slice(0, 4))))].sort().reverse();
+    const cur = (K.asof || "").slice(0, 4);
+    const P = [["nu", "Senaste 8 veckorna"], ...yrs.map(y => [y, y === cur ? `${y} hittills` : y])];
+    if (!P.some(p => p[0] === period)) period = "nu";
+    $("periods").innerHTML = P.map(([k, n]) => `<button type="button" role="tab" data-p="${k}" aria-selected="${k === period}">${n}</button>`).join("");
+    const end = K.areas.map(view).filter(Boolean).map(v => v.date).sort().at(-1);
+    $("periodNote").textContent = period === "nu" ? `Läget vecka till ${dlong(K.asof)}. Svansen visar de senaste 8 veckorna.`
+      : `Läget i slutet av ${period === cur ? "perioden" : period} (${dlong(end)}). Svansen visar året månad för månad.`;
+  }
+  $("periods").addEventListener("click", e => {
+    const b = e.target.closest("[data-p]"); if (!b) return;
+    period = b.dataset.p; try { localStorage.setItem("fr:kartaPeriod", period); } catch (e) {}
+    periods(); drawMap(); drawRadar(); showDetail(sel);
+  });
   function chips() {
-    $("chips").innerHTML = FILTERS.map(([k, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join("");
+    $("chips").innerHTML = FILTERS.map(([k, n]) => `<span class="chipw"><button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}">${n}</button><button type="button" class="info" data-pop="${k}" aria-label="Vad ingår i ${n}">i</button></span>`).join("");
   }
   $("chips").addEventListener("click", e => {
+    const i = e.target.closest("[data-pop]"); if (i) { togglePop(i); return; }
     const b = e.target.closest("[data-f]"); if (!b) return;
     filter = b.dataset.f; sel = null; try { localStorage.setItem("fr:kartaFilter", filter); } catch (e) {}
-    chips(); drawMap(); showDetail(null);
+    chips(); drawMap(); drawRadar(); showDetail(null);
   });
+
+  // ---------- förklaringsruta (vad ingår) ----------
+  let popFor = null;
+  function togglePop(btn) {
+    const pop = $("pop");
+    if (popFor === btn && !pop.hidden) { pop.hidden = true; popFor = null; return; }
+    const k = btn.dataset.pop, F = FILTERS.find(x => x[0] === k), keys = F[2] || K.areas.map(a => a.key);
+    const rows = K.areas.filter(a => keys.includes(a.key)).map(a => `<dt>${esc(a.name)}</dt><dd>${esc(DESC[a.key] || a.sym)}</dd>`).join("");
+    pop.innerHTML = `<h4>${esc(F[1])}</h4><p>${esc(GROUP[k])}</p><dl>${rows}</dl><p class="mut">Exempel på bolag kan ändras när fonderna byter innehav.</p>`;
+    pop.hidden = false; popFor = btn;
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const left = Math.max(16, Math.min(innerWidth - w - 16, r.left));
+    const top = r.bottom + 6 + h < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6);
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  document.addEventListener("click", e => { if (!$("pop").hidden && !e.target.closest("#pop") && !e.target.closest("[data-pop]")) { $("pop").hidden = true; popFor = null; } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("pop").hidden = true; popFor = null; } });
+  addEventListener("scroll", () => { if (!$("pop").hidden) { $("pop").hidden = true; popFor = null; } }, { passive: true });
 
   // ---------- kartan ----------
   function drawMap() {
-    const box = $("mapbox"), A = K.areas.filter(visible);
+    const box = $("mapbox"), A = K.areas.filter(visible), VW = new Map(A.map(a => [a.key, view(a)]));
     const W = Math.max(320, box.clientWidth), H = Math.round(Math.min(620, Math.max(360, W * 0.62)));
     const pad = { l: 16, r: 16, t: 34, b: 34 };
     // skalan komprimeras utåt (kvadratroten) så att ett område långt ute inte trycker ihop alla andra
     const T = v => Math.sign(v) * Math.sqrt(Math.abs(v));
-    const xs = A.flatMap(a => a.trail.map(p => Math.abs(p[0]))), ys = A.flatMap(a => a.trail.map(p => Math.abs(p[1])));
+    const xs = A.flatMap(a => VW.get(a.key).path.map(p => Math.abs(p[0]))), ys = A.flatMap(a => VW.get(a.key).path.map(p => Math.abs(p[1])));
     const xm = Math.min(60, Math.max(5, ...xs) * 1.05), ym = Math.min(30, Math.max(3, ...ys) * 1.05);
     const inX = 10, inY = 34;   // marginal inne i rutorna så att prickarna inte hamnar på hörnens rubriker
     const X = v => pad.l + inX + (T(Math.max(-xm, Math.min(xm, v))) + T(xm)) / (2 * T(xm)) * (W - pad.l - pad.r - 2 * inX);
     const Y = v => pad.t + inY + (T(ym) - T(Math.max(-ym, Math.min(ym, v)))) / (2 * T(ym)) * (H - pad.t - pad.b - 2 * inY);
     const cx = X(0), cy = Y(0), small = W < 560;
     let s = `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta över områdenas läge jämfört med S&amp;P 500">`;
-    // rutor
     const quads = [["forbattras", pad.l, pad.t, cx - pad.l, cy - pad.t, "start", "top"], ["ledande", cx, pad.t, W - pad.r - cx, cy - pad.t, "end", "top"],
                    ["avtagande", cx, cy, W - pad.r - cx, H - pad.b - cy, "end", "bot"], ["eftersl", pad.l, cy, cx - pad.l, H - pad.b - cy, "start", "bot"]];
     for (const [k, x, y, w, h, anc, v] of quads) {
@@ -223,27 +352,25 @@
     s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)"/><line y1="${pad.t}" y2="${H - pad.b}" x1="${cx}" x2="${cx}" stroke="var(--line-strong)"/>`;
     s += `<text class="axis" x="${W - pad.r}" y="${H - 10}" text-anchor="end">${small ? "→ bättre än S&amp;P 500, 3 mån" : `→ bättre än S&amp;P 500 senaste 3 mån (±${Math.round(xm)} procentenheter i kanten, skalan tätare utåt)`}</text>`;
     s += `<text class="axis" x="${pad.l}" y="${16}">${small ? "↑ bättre än S&amp;P 500, 4 veckor" : `↑ bättre än S&amp;P 500 senaste 4 veckorna (±${Math.round(ym)} i kanten)`}</text>`;
-    // medsols pil runt mitten
     const r = Math.min(28, (H - pad.t - pad.b) / 8);
     s += `<path d="M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}" fill="none" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#arr)"/>`;
     s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--faint)"/></marker></defs>`;
-    // svansar och prickar; hörnens rubriker räknas som upptagna så att etiketterna inte krockar med dem
     const placed = quads.map(([k, x, y, w, h, anc, v]) => { const tw = (small ? 110 : 150), x0 = anc === "start" ? x : x + w - tw, y0 = v === "top" ? y : y + h - 36; return [x0, y0, x0 + tw, y0 + 36]; });
     const order = [...A].sort((a, b) => (a.key === sel) - (b.key === sel));
-    const labels = [];
+    const labels = [], dates = [];
     for (const a of order) {
-      const full = a.key === sel, tr = full ? a.trail : a.trail.slice(-4);
-      const pts = tr.map(p => [X(p[0]), Y(p[1])]), col = Q[a.quad].hex, dim = sel && sel !== a.key ? " dim" : "";
-      s += `<g class="pt${dim}" data-k="${a.key}" tabindex="0" role="button" aria-label="${esc(a.name)}: ${Q[a.quad].n}">`;
+      const v = VW.get(a.key), full = a.key === sel, tr = full ? v.path : v.path.slice(-4);
+      const pts = tr.map(p => [X(p[0]), Y(p[1])]), col = Q[v.quad].hex, dim = sel && sel !== a.key ? " dim" : "";
+      s += `<g class="pt${dim}" data-k="${a.key}" tabindex="0" role="button" aria-label="${esc(a.name)}: ${Q[v.quad].n}">`;
       for (let i = 1; i < pts.length; i++) s += `<line x1="${pts[i - 1][0].toFixed(1)}" y1="${pts[i - 1][1].toFixed(1)}" x2="${pts[i][0].toFixed(1)}" y2="${pts[i][1].toFixed(1)}" stroke="${col}" stroke-width="${full ? 2.4 : 1.6}" stroke-opacity="${((full ? 0.25 : 0.12) + (full ? 0.65 : 0.45) * i / pts.length).toFixed(2)}" stroke-linecap="round"/>`;
-      if (full) for (let i = 0; i < pts.length - 1; i++) s += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="1.8" fill="${col}" fill-opacity="${(0.2 + 0.5 * i / pts.length).toFixed(2)}"/>`;
+      if (full) for (let i = 0; i < pts.length - 1; i++) s += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="3" fill="${col}" fill-opacity="${(0.35 + 0.5 * i / pts.length).toFixed(2)}"><title>${esc(a.name)}, ${dlong(tr[i][2])}: ${fmt(tr[i][0])} / ${fmt(tr[i][1])} procentenheter</title></circle>`;
       const [px, py] = pts.at(-1);
       s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${a.key === sel ? 8 : 6}" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;
       s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="16" fill="transparent"/>`;
       labels.push({ a, px, py });
+      if (full) tr.forEach((p, i) => { if (p[2] && i < tr.length - 1) dates.push({ x: pts[i][0], y: pts[i][1], t: plabel(p[2]) }); });
       s += `</g>`;
     }
-    // etiketter utan krockar: prova höger, vänster, över, under
     let lab = "";
     const fs = small ? 11 : 12, cw = fs * 0.56;
     for (const { a, px, py } of labels.sort((p, q) => (q.a.key === sel) - (p.a.key === sel))) {
@@ -263,39 +390,126 @@
       const dim = sel && sel !== a.key ? " dim" : "";
       lab += `<g class="pt${dim}" data-k="${a.key}"><text x="${ok[0].toFixed(1)}" y="${ok[1].toFixed(1)}" text-anchor="${ok[2]}" style="font-size:${fs}px">${esc(a.name)}</text></g>`;
     }
-    s += lab + `</svg>`;
-    box.innerHTML = A.length ? s : `<p class="msg">Inga områden att visa.</p>`;
+    let dl = "";
+    for (const d of dates) {
+      const w = d.t.length * 6 + 6, cands = [[d.x + 6, d.y - 5, "start"], [d.x - 6, d.y - 5, "end"], [d.x + 6, d.y + 13, "start"], [d.x - 6, d.y + 13, "end"]];
+      for (const [x, y, anc] of cands) {
+        const x0 = anc === "start" ? x : x - w, b = [x0, y - 10, x0 + w, y + 2];
+        if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
+        if (placed.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) continue;
+        placed.push(b); dl += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" class="dlab">${d.t}</text>`; break;
+      }
+    }
+    s += lab + dl + `</svg>`;
+    box.innerHTML = A.length ? s : `<p class="msg">Inga områden har data för den här tidsramen.</p>`;
   }
+  function pick(k) { sel = k; drawMap(); drawRadar(); showDetail(sel); }
   $("mapbox").addEventListener("click", e => {
     const g = e.target.closest("[data-k]");
-    sel = g ? (sel === g.dataset.k ? null : g.dataset.k) : null;
-    drawMap(); showDetail(sel);
+    pick(g ? (sel === g.dataset.k ? null : g.dataset.k) : null);
   });
   $("mapbox").addEventListener("keydown", e => {
     const g = e.target.closest("[data-k]"); if (!g || (e.key !== "Enter" && e.key !== " ")) return;
-    e.preventDefault(); sel = g.dataset.k; drawMap(); showDetail(sel);
+    e.preventDefault(); pick(g.dataset.k);
     const n = document.querySelector(`#mapbox g[data-k="${sel}"][tabindex]`); if (n) n.focus();
   });
 
-  function sentence(a) {
-    const x = a.x, y = a.y, z = v => Math.abs(v) < 0.05;
-    const p3 = z(x) ? "gått ungefär som S&P 500 de senaste 3 månaderna" : `${x > 0 ? "gått bättre" : "gått sämre"} än S&P 500 de senaste 3 månaderna (${fmt(x)} procentenheter)`;
-    const p4 = z(y) ? "och ungefär som S&P 500 de senaste 4 veckorna" : `${z(x) || (x > 0) === (y > 0) ? "och" : "men"} ${y > 0 ? "bättre" : "sämre"} de senaste 4 veckorna (${fmt(y)})`;
-    return `${esc(a.name)} har ${p3} ${p4}: ${Q[a.quad].t}.`;
+  // ---------- radardiagrammet ----------
+  function drawRadar() {
+    const box = $("radarbox"), A = K.areas.filter(visible), VW = new Map(A.map(a => [a.key, view(a)]));
+    if (A.length < 3) { box.innerHTML = `<p class="msg">Välj en grupp med minst tre områden.</p>`; $("radarSide").innerHTML = ""; return; }
+    const W = Math.min(620, Math.max(300, box.clientWidth)), small = W < 480, many = A.length > 10;
+    const mgx = small ? 66 : 84, mgy = (small ? 26 : 40) + (many ? 18 : 0), R = W / 2 - mgx - (small && many ? 6 : 0), H = Math.round(2 * (R + mgy)), cx = W / 2, cy = H / 2;
+    const fsz = small ? 10 : 11, placedR = [];   // upptagna ytor för etiketter
+    const T = v => Math.sign(v) * Math.sqrt(Math.abs(v));
+    const M = Math.min(60, Math.max(5, ...A.flatMap(a => { const v = VW.get(a.key); return [Math.abs(v.x), Math.abs(v.y)]; })) * 1.05);
+    const rad = v => R * (T(Math.max(-M, Math.min(M, v))) + T(M)) / (2 * T(M));
+    const ang = i => -Math.PI / 2 + 2 * Math.PI * i / A.length;
+    const P = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    let s = `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Radardiagram: varje område jämfört med S&amp;P 500 senaste 4 veckorna och senaste 3 månaderna">`;
+    // ringar: −M, −M/4, 0 (= S&P 500), +M/4, +M
+    for (const v of [-M, -M / 4, 0, M / 4, M]) {
+      const r = rad(v), zero = v === 0;
+      s += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${zero ? "var(--muted)" : "var(--line)"}" stroke-width="${zero ? 1.4 : 1}" ${zero ? 'stroke-dasharray="4 3"' : ""}/>`;
+      // ringarnas värden skrivs mitt emellan första och sista axeln så att de inte krockar med prickarna
+      const la = -Math.PI / 2 - Math.PI / A.length, tx = cx + r * Math.cos(la), ty = cy + r * Math.sin(la);
+      const rt = zero ? (small ? "0" : "0 = som S&amp;P 500") : fmt(v, 0), rw = (zero && !small ? 15 : rt.length) * 6;
+      if (r > 4) { s += `<text class="rring" x="${(tx - 3).toFixed(1)}" y="${(ty - 3).toFixed(1)}" text-anchor="end">${rt}</text>`; placedR.push([tx - 3 - rw, ty - 13, tx - 3, ty - 1]); }
+    }
+    A.forEach((a, i) => { const [x, y] = P(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/>`; });
+    const poly = key => A.map((a, i) => P(i, rad(VW.get(a.key)[key])).map(n => n.toFixed(1)).join(",")).join(" ");
+    s += `<polygon points="${poly("x")}" fill="#8b95a3" fill-opacity="0.08" stroke="#8b95a3" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+    s += `<polygon points="${poly("y")}" fill="#d9a84e" fill-opacity="0.14" stroke="#d9a84e" stroke-width="2" stroke-linejoin="round"/>`;
+    A.forEach((a, i) => {
+      const v = VW.get(a.key), [x, y] = P(i, rad(v.y)), on = a.key === sel;
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 6 : 4}" fill="#d9a84e" stroke="var(--panel)" stroke-width="2"/>`;
+    });
+    // etiketter och osynliga träffytor (en tårtbit per område)
+    A.forEach((a, i) => {
+      const c = Math.cos(ang(i)), anc = c > 0.25 ? "start" : c < -0.25 ? "end" : "middle";
+      const dy = Math.sin(ang(i)) > 0.6 ? 10 : Math.sin(ang(i)) < -0.6 ? -2 : 4;
+      const name = many || small ? (SHORT[a.key] || a.name) : a.name, w = name.length * fsz * 0.58;
+      // flytta etiketten utåt om den krockar med en annan etikett
+      let lx, ly, box, first = null;
+      for (let k = 0; k < 4; k++) {
+        let [x, y] = P(i, R + 10 + k * 13); y += dy;
+        const x0 = anc === "start" ? x : anc === "end" ? x - w : x - w / 2, bx = [x0, y - fsz, x0 + w, y + 2];
+        if (!first) first = [x, y, bx];
+        if (bx[0] < 1 || bx[2] > W - 1 || bx[1] < 1 || bx[3] > H - 1) continue;   // utanför diagrammet
+        if (placedR.some(o => !(bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3]))) continue;
+        [lx, ly, box] = [x, y, bx]; break;
+      }
+      if (lx == null) [lx, ly, box] = first;
+      placedR.push(box);
+      s += `<text class="rlab${a.key === sel ? " on" : ""}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}">${esc(name)}</text>`;
+      const a0 = ang(i) - Math.PI / A.length, a1 = ang(i) + Math.PI / A.length, Rr = R + 24;
+      s += `<path class="rhit" data-k="${a.key}" d="M ${cx} ${cy} L ${(cx + Rr * Math.cos(a0)).toFixed(1)} ${(cy + Rr * Math.sin(a0)).toFixed(1)} A ${Rr} ${Rr} 0 0 1 ${(cx + Rr * Math.cos(a1)).toFixed(1)} ${(cy + Rr * Math.sin(a1)).toFixed(1)} Z" fill="transparent"/>`;
+    });
+    s += `</svg><div class="rtip" id="rtip" hidden></div>`;
+    box.innerHTML = s;
+    // sidotext: starkast och svagast just då
+    const byY = [...A].sort((a, b) => VW.get(b.key).y - VW.get(a.key).y);
+    const li = a => { const v = VW.get(a.key); return `<li><span>${esc(a.name)}</span><span class="v ${cls(v.y)}">${fmt(v.y)}</span></li>`; };
+    $("radarSide").innerHTML = `<h3>Starkast senaste 4 veckorna</h3><ul class="rl">${byY.slice(0, 3).map(li).join("")}</ul>
+      <h3>Svagast senaste 4 veckorna</h3><ul class="rl">${byY.slice(-3).reverse().map(li).join("")}</ul>
+      <p class="note">Värdena är procentenheter mot S&amp;P 500. Hela listan finns i tabellen Alla områden i siffror.</p>`;
+  }
+  function radarTip(e) {
+    const g = e.target.closest(".rhit"), tip = $("rtip"); if (!tip) return;
+    if (!g) { tip.hidden = true; return; }
+    const a = K.areas.find(x => x.key === g.dataset.k), v = view(a), box = $("radarbox").getBoundingClientRect();
+    tip.innerHTML = `<b>${esc(a.name)}</b> · ${qtag(v.quad)}<br>Senaste 4 veckorna: <span class="${cls(v.y)}">${fmt(v.y)}</span> procentenheter<br>Senaste 3 månaderna: <span class="${cls(v.x)}">${fmt(v.x)}</span> procentenheter`;
+    tip.hidden = false;
+    const x = e.clientX - box.left, y = e.clientY - box.top, w = tip.offsetWidth;
+    tip.style.left = Math.max(4, Math.min(box.width - w - 4, x + 12)) + "px"; tip.style.top = (y + 14) + "px";
+  }
+  $("radarbox").addEventListener("pointermove", radarTip);
+  $("radarbox").addEventListener("pointerleave", () => { const t = $("rtip"); if (t) t.hidden = true; });
+  $("radarbox").addEventListener("click", e => { const g = e.target.closest(".rhit"); if (g) { radarTip(e); pick(g.dataset.k); radarTip(e); } });
+
+  function sentence(a, v) {
+    const x = v.x, y = v.y, z = q => Math.abs(q) < 0.05;
+    const when = period === "nu" ? "de senaste" : "under de";
+    const p3 = z(x) ? `gått ungefär som S&P 500 ${when} 3 månaderna` : `${x > 0 ? "gått bättre" : "gått sämre"} än S&P 500 ${when} 3 månaderna (${fmt(x)} procentenheter)`;
+    const p4 = z(y) ? `och ungefär som S&P 500 ${when} 4 veckorna` : `${z(x) || (x > 0) === (y > 0) ? "och" : "men"} ${y > 0 ? "bättre" : "sämre"} ${when} 4 veckorna (${fmt(y)})`;
+    return period === "nu" ? `${esc(a.name)} har ${p3} ${p4}: ${Q[v.quad].t}.` : `${dlong(v.date)} hade ${esc(a.name)} ${p3} ${p4}: ${Q[v.quad].t}.`;
   }
   function showDetail(k) {
-    const a = K && K.areas.find(x => x.key === k);
-    if (!a) { $("detail").innerHTML = "Tryck på en prick för att se detaljer."; return; }
-    const f = a.flow;
-    $("detail").innerHTML = `<b>${esc(a.name)}</b> <span class="mut">(${esc(a.sym)})</span> · ${qtag(a.quad)}<div>${sentence(a)} <span class="mut">Svansen på kartan visar de senaste 8 veckorna.</span></div>
-      <div class="row">
+    const a = K && K.areas.find(x => x.key === k), v = a && view(a);
+    if (!a || !v) { $("detail").innerHTML = "Tryck på en prick för att se detaljer."; return; }
+    const f = a.flow, now = period === "nu";
+    $("detail").innerHTML = `<b>${esc(a.name)}</b> <span class="mut">(${esc(a.sym)})</span> · ${qtag(v.quad)}<div>${sentence(a, v)} <span class="mut">${now ? "Svansen på kartan visar de senaste 8 veckorna." : "Svansen visar året månad för månad."}</span></div>
+      <div class="mut" style="margin-top:4px">Vad ingår: ${esc(DESC[a.key] || a.sym)}</div>
+      ${now ? `<div class="row">
         <span class="kv">För 3 mån sedan: ${qtag(a.quad13)}</span>
         <span class="kv">På väg (gissning): ${a.heading !== a.quad ? qtag(a.heading) : "stannar kvar"}</span>
         <span class="kv">Kurs 4 v <span class="${cls(a.chg4)}">${fmt(a.chg4, 1, " %")}</span></span>
         <span class="kv">13 v <span class="${cls(a.chg13)}">${fmt(a.chg13, 1, " %")}</span></span>
         <span class="kv">1 år <span class="${cls(a.chg52)}">${fmt(a.chg52, 1, " %")}</span></span>
         ${f ? `<span class="kv">Nettoflöde in i fonden 4 v <span class="${cls(f.usd4)}">${fmt(f.usd4 / 1000, 2, " mdr $")}</span> (${fmt(f.pct4, 1, " % av fonden")})</span>` : ""}
-      </div>`;
+      </div>` : ""}
+      ${v.path.some(p => p[2]) ? `<details class="how"><summary>${now ? "Svansen vecka för vecka" : "Året månad för månad"}</summary><div class="scroll"><table class="trailtbl"><thead><tr><th>${now ? "Vecka till" : "Månad (sista veckan)"}</th><th>Ruta</th><th class="num">Mot S&amp;P 500 senaste 3 mån (procentenheter)</th><th class="num">Mot S&amp;P 500 senaste 4 veckor (procentenheter)</th></tr></thead><tbody>` +
+        [...v.path].reverse().map(p => `<tr><td>${dlong(p[2])}</td><td>${qtag(quadOf(p[0], p[1]))}</td><td class="num ${cls(p[0])}">${fmt(p[0])}</td><td class="num ${cls(p[1])}">${fmt(p[1])}</td></tr>`).join("") + `</tbody></table></div></details>` : ""}`;
   }
 
   // ---------- sammanfattning ----------
@@ -313,7 +527,7 @@
     const A = [...K.areas].sort((a, b) => b.y - a.y);
     $("tAll").innerHTML = `<thead><tr><th>Område</th><th>Läge nu</th><th>Läge för 3 mån sedan</th><th>På väg (gissning)</th>
       <th class="num">Mot S&amp;P 500, senaste 3 mån (procentenheter)</th><th class="num">Mot S&amp;P 500, senaste 4 veckor (procentenheter)</th><th class="num">Kursutveckling, senaste 4 veckor</th><th class="num">Nettoflöde in i fonden, senaste 4 veckor (% av fondens kapital)</th></tr></thead><tbody>` +
-      A.map(a => `<tr class="click" data-k="${a.key}"><td class="name" data-l="">${esc(a.name)} <span class="mut">${esc(a.sym)}</span></td>
+      A.map(a => `<tr class="click" data-k="${a.key}"><td class="name" data-l="" title="${esc(DESC[a.key] || "")}">${esc(a.name)} <span class="mut">${esc(a.sym)}</span></td>
         <td data-l="Läge nu">${qtag(a.quad)}</td><td data-l="För 3 mån sedan">${qtag(a.quad13)}</td><td data-l="På väg (gissning)">${a.heading !== a.quad ? qtag(a.heading) : '<span class="mut">stannar</span>'}</td>
         <td class="num ${cls(a.x)}" data-l="Mot S&amp;P 500, 3 mån">${fmt(a.x)}</td><td class="num ${cls(a.y)}" data-l="Mot S&amp;P 500, 4 v">${fmt(a.y)}</td>
         <td class="num ${cls(a.chg4)}" data-l="Kurs 4 v">${fmt(a.chg4, 1, " %")}</td><td class="num ${a.flow ? cls(a.flow.pct4) : "mut"}" data-l="Nettoflöde 4 v">${a.flow ? fmt(a.flow.pct4, 1, " %") : "–"}</td></tr>`).join("") + `</tbody>`;
@@ -321,8 +535,9 @@
   $("tAll").addEventListener("click", e => {
     const r = e.target.closest("tr[data-k]"); if (!r) return;
     const a = K.areas.find(x => x.key === r.dataset.k); if (!a) return;
+    if (period !== "nu") { period = "nu"; periods(); }
     if (!visible(a)) { filter = "alla"; chips(); }
-    sel = a.key; drawMap(); showDetail(sel); $("hMap").scrollIntoView({ behavior: "smooth", block: "start" });
+    pick(a.key); $("hMap").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   function flowTable() {
     const A = K.areas.filter(a => a.flow).sort((a, b) => b.flow.pct4 - a.flow.pct4);
@@ -390,8 +605,8 @@
       return;
     }
     $("stamp").textContent = `Vecka till ${K.asof || "–"}`;
-    chips(); drawMap(); moves(); tableAll(); flowTable(); cotTable(); avanza(); test(); sources();
-    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(drawMap, 150); });
+    periods(); chips(); drawMap(); drawRadar(); moves(); tableAll(); flowTable(); cotTable(); avanza(); test(); sources();
+    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { drawMap(); drawRadar(); }, 150); });
   }
   load();
 })();
