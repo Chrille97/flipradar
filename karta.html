@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pengakartan · Flipradar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e1217; --panel: #151a21; --panel-2: #1b212a; --line: #262e39; --line-strong: #333d4a;
+    --text: #e3e7ec; --muted: #8b95a3; --faint: #5c6673; --accent: #d9a84e;
+    --bull: #1fbf8a; --bear: #ef5670; --warn: #f2a33a; --series2: #7aa7ff;
+    --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-cond: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; padding-inline: 16px; padding-block: 20px 40px; }
+  .wrap { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  .tabs a { font: 600 13px/1 var(--font-cond); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-decoration: none; padding: 10px 14px 11px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--text); }
+  .tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .brand h1 { margin: 0; font-family: var(--font-cond); font-weight: 700; font-size: 28px; letter-spacing: .01em; line-height: 1; }
+  .brand h1 span { color: var(--accent); }
+  .brand p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .stamp { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  h2 { margin: 0 0 4px; font: 600 13px/1.3 var(--font-cond); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .lead { margin: 0; color: var(--muted); font-size: 13px; max-width: 75ch; }
+  details.how summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
+  details.how[open] summary { color: var(--text); }
+  details.how p { margin: 8px 0 0; font-size: 13px; color: var(--muted); max-width: 80ch; }
+  details.how b { color: var(--text); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+  .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: var(--panel-2); }
+  .mapbox { position: relative; }
+  svg.map { display: block; width: 100%; height: auto; user-select: none; }
+  svg.map text { font-family: var(--font-ui); }
+  .qlabel { font: 600 12px var(--font-cond); text-transform: uppercase; letter-spacing: .08em; }
+  .qsub { font-size: 11px; fill: var(--muted); }
+  .axis { font-size: 11px; fill: var(--faint); }
+  .pt { cursor: pointer; }
+  .pt text { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .pt.dim { opacity: .18; }
+  .detail { margin-top: 10px; min-height: 54px; font-size: 13px; color: var(--muted); }
+  .detail b { color: var(--text); }
+  .detail .row { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
+  .detail .kv { white-space: nowrap; }
+  .detail .kv span { font-family: var(--font-num); color: var(--text); }
+  .moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) { .moves { grid-template-columns: 1fr; } }
+  .moves ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .moves li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .moves li .v { font-family: var(--font-num); white-space: nowrap; }
+  .moves .empty { color: var(--faint); font-size: 13px; margin-top: 8px; }
+  .q { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .q i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .tbl th { text-align: left; font: 600 11px/1.3 var(--font-cond); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 8px; vertical-align: bottom; border-bottom: 1px solid var(--line-strong); }
+  .tbl td { padding: 7px 8px; border-top: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+  .tbl td.num, .tbl th.num { text-align: right; font-family: var(--font-num); white-space: nowrap; }
+  .tbl th.num { font-family: var(--font-cond); }
+  .tbl tr.click { cursor: pointer; } .tbl tr.click:hover td { background: var(--panel-2); }
+  .pos { color: var(--bull); } .neg { color: var(--bear); } .mut { color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 720px) {
+    .tbl.stack thead { display: none; }
+    .tbl.stack, .tbl.stack tbody, .tbl.stack tr, .tbl.stack td { display: block; width: 100%; }
+    .tbl.stack tr { border-top: 1px solid var(--line); padding: 8px 0; }
+    .tbl.stack td { border: 0; padding: 2px 0; text-align: left !important; display: flex; justify-content: space-between; gap: 12px; }
+    .tbl.stack td::before { content: attr(data-l); color: var(--muted); font-family: var(--font-ui); font-size: 12px; }
+    .tbl.stack td.name { font-weight: 600; } .tbl.stack td.name::before { content: none; }
+  }
+  .note { font-size: 12px; color: var(--muted); margin: 8px 0 0; max-width: 85ch; }
+  .msg { color: var(--muted); }
+  .test { border-left: 3px solid var(--accent); }
+  .srcs { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+  .lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+  .lists .m { border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+  .lists .m b { font-family: var(--font-cond); letter-spacing: .04em; }
+  .lists .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .lists .cols div span { display: block; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" aria-label="Flikar"><a href="./">Screener</a><a href="karta.html" aria-current="page">Pengakartan</a></nav>
+  <header class="top">
+    <div class="brand">
+      <h1>Flip<span>radar</span></h1>
+      <p>Pengakartan · vart pengarna rör sig mellan branscher, regioner och råvaror</p>
+    </div>
+    <div class="stamp" id="stamp">Laddar…</div>
+  </header>
+
+  <section class="card" aria-labelledby="hMap">
+    <h2 id="hMap">Kartan</h2>
+    <p class="lead">Varje prick är ett område. Läget visar hur området har gått jämfört med hela världens aktier. Svansen visar var det har varit de senaste 8 veckorna, och områdena brukar röra sig medsols mellan rutorna.</p>
+    <details class="how"><summary>Så läser du kartan</summary>
+      <p><b>Åt höger:</b> området har gått bättre än världen de senaste 3 månaderna. Där har pengarna varit.<br>
+      <b>Uppåt:</b> området har gått bättre än världen de senaste 4 veckorna. Dit flyttar pengarna nu.</p>
+      <p><b>Förbättras</b> (uppe till vänster): har legat efter, men pengarna börjar komma.<br>
+      <b>Ledande</b> (uppe till höger): pengarna är här och fortsätter in.<br>
+      <b>Avtagande</b> (nere till höger): har gått bra, men pengarna börjar lämna.<br>
+      <b>Eftersläpande</b> (nere till vänster): pengarna har lämnat.</p>
+      <p><b>På väg</b> är svansens riktning de senaste 3 veckorna framskriven lika långt. Det är en gissning, inte en prognos. Se rutan om testet längst ner.</p>
+      <p>Kartan bygger på kursen i fonder som följer varje område, jämfört med världsindexet ACWI. Kursrörelser visar var pengarna har gått, men inte hur mycket pengar som flyttats. Riktiga in- och utflöden finns för de amerikanska branschfonderna i tabellen längre ner.</p>
+    </details>
+    <div class="chips" role="group" aria-label="Visa" id="chips"></div>
+    <div class="mapbox" id="mapbox"><p class="msg">Laddar kartan…</p></div>
+    <div class="detail" id="detail" aria-live="polite">Tryck på en prick för att se detaljer.</div>
+  </section>
+
+  <section class="moves" aria-label="Sammanfattning">
+    <div class="card"><h2>Pengarna kommer in</h2><p class="lead">Bättre än världen de senaste 4 veckorna</p><ul id="mIn"></ul></div>
+    <div class="card"><h2>Pengarna lämnar</h2><p class="lead">Sämre än världen de senaste 4 veckorna</p><ul id="mOut"></ul></div>
+    <div class="card"><h2>På väg (gissning)</h2><p class="lead">Områden som rör sig mot en ny ruta</p><ul id="mNext"></ul></div>
+  </section>
+
+  <section class="card" aria-labelledby="hAll">
+    <details class="how" id="allBox"><summary><h2 id="hAll" style="display:inline">Alla områden i siffror</h2></summary>
+    <p class="lead" style="margin-top:8px">Jämfört med världsindexet ACWI. Procentenheter = hur mycket bättre (+) eller sämre (−) än världen. Tryck på en rad för att se området på kartan.</p>
+    <div class="scroll"><table class="tbl stack" id="tAll"></table></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="hFlow">
+    <h2 id="hFlow">Riktiga pengar in och ut ur branschfonderna</h2>
+    <p class="lead">Nettoflöde = nya andelar som skapats minus andelar som lösts in, gånger andelsvärdet. Det är faktiska pengar som investerare har satt in eller tagit ut ur de amerikanska SPDR-branschfonderna.</p>
+    <div class="scroll" id="flowBox"></div>
+  </section>
+
+  <section class="card" aria-labelledby="hCot">
+    <h2 id="hCot">Storaktörernas positioner i terminer</h2>
+    <p class="lead">Från USA:s terminsmyndighet CFTC, varje vecka. Visar hur hedgefonderna ligger: positivt = de satsar på uppgång, negativt = på nedgång. För aktieindex, räntor och valutor gäller det hedgefonder (leveraged funds), för råvaror förvaltare av terminsfonder (managed money).</p>
+    <div class="scroll" id="cotBox"></div>
+    <p class="note">Läge jämfört med 3 år: 0 = den lägsta nivån på tre år, 100 = den högsta. Över 90 eller under 10 betyder att nästan alla redan ligger åt samma håll. Då finns det få kvar som kan köpa (eller sälja) mer, och läget brukar vända.</p>
+  </section>
+
+  <section class="card" aria-labelledby="hAva">
+    <h2 id="hAva">Svenska spararna</h2>
+    <p class="lead">Månadens mest köpta och mest sålda aktier bland Avanzas kunder, från Avanzas egna pressmeddelanden.</p>
+    <div id="avaBox"></div>
+  </section>
+
+  <section class="card test" aria-labelledby="hTest">
+    <h2 id="hTest">Är kartan en prognos?</h2>
+    <div id="testBox" class="lead"></div>
+  </section>
+
+  <section class="card srcs" aria-label="Källor" id="srcBox"></section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const Q = {
+    forbattras: { n: "Förbättras", t: "pengarna börjar komma", c: "var(--series2)", hex: "#7aa7ff" },
+    ledande: { n: "Ledande", t: "pengarna är här", c: "var(--bull)", hex: "#1fbf8a" },
+    avtagande: { n: "Avtagande", t: "pengarna börjar lämna", c: "var(--warn)", hex: "#f2a33a" },
+    eftersl: { n: "Eftersläpande", t: "pengarna har lämnat", c: "var(--bear)", hex: "#ef5670" },
+  };
+  const FILTERS = [
+    ["bransch", "Branscher", ["tech", "semi", "soft", "comm", "fin", "re", "ind", "def", "mat", "energy", "disc", "stap", "health", "util"]],
+    ["region", "Regioner", ["us", "eu", "se", "jp", "cn", "in", "em"]],
+    ["hamn", "Råvaror, räntor och krypto", ["gold", "silver", "copper", "uran", "bonds", "btc"]],
+    ["alla", "Alla", null],
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (v, d = 1, unit = "") => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d).replace(".", ",") + unit;
+  const cls = v => v == null ? "mut" : v > 0 ? "pos" : v < 0 ? "neg" : "mut";
+  const qtag = k => k && Q[k] ? `<span class="q"><i style="background:${Q[k].c}"></i>${Q[k].n}</span>` : "–";
+  let K = null, filter = "bransch", sel = null;
+  try { const f = localStorage.getItem("fr:kartaFilter"); if (f && FILTERS.some(x => x[0] === f)) filter = f; } catch (e) {}
+
+  function visible(a) {
+    const F = FILTERS.find(x => x[0] === filter);
+    return !F[2] || F[2].includes(a.key);
+  }
+  function chips() {
+    $("chips").innerHTML = FILTERS.map(([k, n]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join("");
+  }
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    filter = b.dataset.f; sel = null; try { localStorage.setItem("fr:kartaFilter", filter); } catch (e) {}
+    chips(); drawMap(); showDetail(null);
+  });
+
+  // ---------- kartan ----------
+  function drawMap() {
+    const box = $("mapbox"), A = K.areas.filter(visible);
+    const W = Math.max(320, box.clientWidth), H = Math.round(Math.min(620, Math.max(360, W * 0.62)));
+    const pad = { l: 16, r: 16, t: 34, b: 34 };
+    const xs = A.flatMap(a => a.trail.map(p => Math.abs(p[0]))), ys = A.flatMap(a => a.trail.map(p => Math.abs(p[1])));
+    const xm = Math.min(60, Math.max(5, ...xs) * 1.12), ym = Math.min(30, Math.max(3, ...ys) * 1.12);
+    const X = v => pad.l + (Math.max(-xm, Math.min(xm, v)) + xm) / (2 * xm) * (W - pad.l - pad.r);
+    const Y = v => pad.t + (ym - Math.max(-ym, Math.min(ym, v))) / (2 * ym) * (H - pad.t - pad.b);
+    const cx = X(0), cy = Y(0), small = W < 560;
+    let s = `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karta över områdenas läge jämfört med världen">`;
+    // rutor
+    const quads = [["forbattras", pad.l, pad.t, cx - pad.l, cy - pad.t, "start", "top"], ["ledande", cx, pad.t, W - pad.r - cx, cy - pad.t, "end", "top"],
+                   ["avtagande", cx, cy, W - pad.r - cx, H - pad.b - cy, "end", "bot"], ["eftersl", pad.l, cy, cx - pad.l, H - pad.b - cy, "start", "bot"]];
+    for (const [k, x, y, w, h, anc, v] of quads) {
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Q[k].hex}" fill-opacity="0.05"/>`;
+      const tx = anc === "start" ? x + 10 : x + w - 10, ty = v === "top" ? y + 18 : y + h - 22;
+      s += `<text class="qlabel" x="${tx}" y="${ty}" text-anchor="${anc}" fill="${Q[k].hex}">${Q[k].n}</text>`;
+      if (!small) s += `<text class="qsub" x="${tx}" y="${ty + 14}" text-anchor="${anc}">${Q[k].t}</text>`;
+    }
+    s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)"/><line y1="${pad.t}" y2="${H - pad.b}" x1="${cx}" x2="${cx}" stroke="var(--line-strong)"/>`;
+    s += `<text class="axis" x="${W - pad.r}" y="${H - 10}" text-anchor="end">${small ? "→ bättre än världen, 3 mån" : `→ bättre än världen senaste 3 mån (±${Math.round(xm)} procentenheter i kanten)`}</text>`;
+    s += `<text class="axis" x="${pad.l}" y="${16}">${small ? "↑ bättre än världen, 4 veckor" : `↑ bättre än världen senaste 4 veckorna (±${Math.round(ym)} i kanten)`}</text>`;
+    // medsols pil runt mitten
+    const r = Math.min(28, (H - pad.t - pad.b) / 8);
+    s += `<path d="M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}" fill="none" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#arr)"/>`;
+    s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--faint)"/></marker></defs>`;
+    // svansar och prickar
+    const placed = [];
+    const order = [...A].sort((a, b) => (a.key === sel) - (b.key === sel));
+    const labels = [];
+    for (const a of order) {
+      const full = a.key === sel, tr = full ? a.trail : a.trail.slice(-4);
+      const pts = tr.map(p => [X(p[0]), Y(p[1])]), col = Q[a.quad].hex, dim = sel && sel !== a.key ? " dim" : "";
+      s += `<g class="pt${dim}" data-k="${a.key}" tabindex="0" role="button" aria-label="${esc(a.name)}: ${Q[a.quad].n}">`;
+      for (let i = 1; i < pts.length; i++) s += `<line x1="${pts[i - 1][0].toFixed(1)}" y1="${pts[i - 1][1].toFixed(1)}" x2="${pts[i][0].toFixed(1)}" y2="${pts[i][1].toFixed(1)}" stroke="${col}" stroke-width="${full ? 2.4 : 1.6}" stroke-opacity="${((full ? 0.25 : 0.12) + (full ? 0.65 : 0.45) * i / pts.length).toFixed(2)}" stroke-linecap="round"/>`;
+      if (full) for (let i = 0; i < pts.length - 1; i++) s += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="1.8" fill="${col}" fill-opacity="${(0.2 + 0.5 * i / pts.length).toFixed(2)}"/>`;
+      const [px, py] = pts.at(-1);
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${a.key === sel ? 8 : 6}" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="16" fill="transparent"/>`;
+      labels.push({ a, px, py });
+      s += `</g>`;
+    }
+    // etiketter utan krockar: prova höger, vänster, över, under
+    let lab = "";
+    const fs = small ? 11 : 12, cw = fs * 0.56;
+    for (const { a, px, py } of labels.sort((p, q) => (q.a.key === sel) - (p.a.key === sel))) {
+      const w = a.name.length * cw + 4, h = fs + 2;
+      const cands = [[px + 10, py + 4, "start"], [px - 10, py + 4, "end"], [px, py - 11, "middle"], [px, py + 19, "middle"]];
+      let ok = null;
+      for (const [x, y, anc] of cands) {
+        const x0 = anc === "start" ? x : anc === "end" ? x - w : x - w / 2, b = [x0, y - h + 3, x0 + w, y + 3];
+        if (b[0] < 2 || b[2] > W - 2 || b[1] < pad.t - 14 || b[3] > H - 2) continue;
+        if (placed.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) continue;
+        ok = [x, y, anc, b]; break;
+      }
+      if (!ok && a.key !== sel) continue;
+      if (!ok) ok = [px + 10, py + 4, "start", [0, 0, 0, 0]];
+      placed.push(ok[3]);
+      const dim = sel && sel !== a.key ? " dim" : "";
+      lab += `<g class="pt${dim}" data-k="${a.key}"><text x="${ok[0].toFixed(1)}" y="${ok[1].toFixed(1)}" text-anchor="${ok[2]}" style="font-size:${fs}px">${esc(a.name)}</text></g>`;
+    }
+    s += lab + `</svg>`;
+    box.innerHTML = A.length ? s : `<p class="msg">Inga områden att visa.</p>`;
+  }
+  $("mapbox").addEventListener("click", e => {
+    const g = e.target.closest("[data-k]");
+    sel = g ? (sel === g.dataset.k ? null : g.dataset.k) : null;
+    drawMap(); showDetail(sel);
+  });
+  $("mapbox").addEventListener("keydown", e => {
+    const g = e.target.closest("[data-k]"); if (!g || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); sel = g.dataset.k; drawMap(); showDetail(sel);
+    const n = document.querySelector(`#mapbox g[data-k="${sel}"][tabindex]`); if (n) n.focus();
+  });
+
+  function sentence(a) {
+    const x = a.x, y = a.y, z = v => Math.abs(v) < 0.05;
+    const p3 = z(x) ? "gått ungefär som världen de senaste 3 månaderna" : `${x > 0 ? "gått bättre" : "gått sämre"} än världen de senaste 3 månaderna (${fmt(x)} procentenheter)`;
+    const p4 = z(y) ? "och ungefär som världen de senaste 4 veckorna" : `${z(x) || (x > 0) === (y > 0) ? "och" : "men"} ${y > 0 ? "bättre" : "sämre"} de senaste 4 veckorna (${fmt(y)})`;
+    return `${esc(a.name)} har ${p3} ${p4}: ${Q[a.quad].t}.`;
+  }
+  function showDetail(k) {
+    const a = K && K.areas.find(x => x.key === k);
+    if (!a) { $("detail").innerHTML = "Tryck på en prick för att se detaljer."; return; }
+    const f = a.flow;
+    $("detail").innerHTML = `<b>${esc(a.name)}</b> <span class="mut">(${esc(a.sym)})</span> · ${qtag(a.quad)}<div>${sentence(a)} <span class="mut">Svansen på kartan visar de senaste 8 veckorna.</span></div>
+      <div class="row">
+        <span class="kv">För 3 mån sedan: ${qtag(a.quad13)}</span>
+        <span class="kv">På väg (gissning): ${a.heading !== a.quad ? qtag(a.heading) : "stannar kvar"}</span>
+        <span class="kv">Kurs 4 v <span class="${cls(a.chg4)}">${fmt(a.chg4, 1, " %")}</span></span>
+        <span class="kv">13 v <span class="${cls(a.chg13)}">${fmt(a.chg13, 1, " %")}</span></span>
+        <span class="kv">1 år <span class="${cls(a.chg52)}">${fmt(a.chg52, 1, " %")}</span></span>
+        ${f ? `<span class="kv">Nettoflöde in i fonden 4 v <span class="${cls(f.usd4)}">${fmt(f.usd4 / 1000, 2, " mdr $")}</span> (${fmt(f.pct4, 1, " % av fonden")})</span>` : ""}
+      </div>`;
+  }
+
+  // ---------- sammanfattning ----------
+  function moves() {
+    const A = K.areas;
+    const inn = A.filter(a => a.y > 0).sort((a, b) => b.y - a.y).slice(0, 6);
+    const out = A.filter(a => a.y < 0).sort((a, b) => a.y - b.y).slice(0, 6);
+    const nxt = A.filter(a => a.heading !== a.quad);
+    const li = (a, v) => `<li><span>${esc(a.name)} ${qtag(a.quad)}</span><span class="v ${cls(v)}">${fmt(v)}</span></li>`;
+    $("mIn").innerHTML = inn.map(a => li(a, a.y)).join("") || `<li class="empty">Inga just nu</li>`;
+    $("mOut").innerHTML = out.map(a => li(a, a.y)).join("") || `<li class="empty">Inga just nu</li>`;
+    $("mNext").innerHTML = nxt.map(a => `<li><span>${esc(a.name)}</span><span>${qtag(a.quad)} → ${qtag(a.heading)}</span></li>`).join("") || `<li class="empty">Alla stannar i sina rutor</li>`;
+  }
+  function tableAll() {
+    const A = [...K.areas].sort((a, b) => b.y - a.y);
+    $("tAll").innerHTML = `<thead><tr><th>Område</th><th>Läge nu</th><th>Läge för 3 mån sedan</th><th>På väg (gissning)</th>
+      <th class="num">Mot världen, senaste 3 mån (procentenheter)</th><th class="num">Mot världen, senaste 4 veckor (procentenheter)</th><th class="num">Kursutveckling, senaste 4 veckor</th><th class="num">Nettoflöde in i fonden, senaste 4 veckor (% av fondens kapital)</th></tr></thead><tbody>` +
+      A.map(a => `<tr class="click" data-k="${a.key}"><td class="name" data-l="">${esc(a.name)} <span class="mut">${esc(a.sym)}</span></td>
+        <td data-l="Läge nu">${qtag(a.quad)}</td><td data-l="För 3 mån sedan">${qtag(a.quad13)}</td><td data-l="På väg (gissning)">${a.heading !== a.quad ? qtag(a.heading) : '<span class="mut">stannar</span>'}</td>
+        <td class="num ${cls(a.x)}" data-l="Mot världen 3 mån">${fmt(a.x)}</td><td class="num ${cls(a.y)}" data-l="Mot världen 4 v">${fmt(a.y)}</td>
+        <td class="num ${cls(a.chg4)}" data-l="Kurs 4 v">${fmt(a.chg4, 1, " %")}</td><td class="num ${a.flow ? cls(a.flow.pct4) : "mut"}" data-l="Nettoflöde 4 v">${a.flow ? fmt(a.flow.pct4, 1, " %") : "–"}</td></tr>`).join("") + `</tbody>`;
+  }
+  $("tAll").addEventListener("click", e => {
+    const r = e.target.closest("tr[data-k]"); if (!r) return;
+    const a = K.areas.find(x => x.key === r.dataset.k); if (!a) return;
+    if (!visible(a)) { filter = "alla"; chips(); }
+    sel = a.key; drawMap(); showDetail(sel); $("hMap").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  function flowTable() {
+    const A = K.areas.filter(a => a.flow).sort((a, b) => b.flow.pct4 - a.flow.pct4);
+    if (!A.length) { $("flowBox").innerHTML = `<p class="note">Ingen flödesdata än. Den hämtas från fondbolaget State Street varje lördag.</p>`; return; }
+    $("flowBox").innerHTML = `<table class="tbl stack"><thead><tr><th>Bransch</th><th class="num">Nettoflöde senaste 4 veckor (miljarder dollar)</th><th class="num">Senaste 4 veckor (% av fondens kapital)</th><th class="num">Nettoflöde senaste 13 veckor (miljarder dollar)</th><th class="num">Senaste 13 veckor (% av fondens kapital)</th><th class="num">Fondens storlek (miljarder dollar)</th></tr></thead><tbody>` +
+      A.map(a => { const f = a.flow; return `<tr><td class="name">${esc(a.name)} <span class="mut">${esc(a.spdr)}</span></td>
+        <td class="num ${cls(f.usd4)}" data-l="4 veckor (mdr $)">${fmt(f.usd4 / 1000, 2)}</td><td class="num ${cls(f.pct4)}" data-l="4 veckor (% av fonden)">${fmt(f.pct4, 1, " %")}</td>
+        <td class="num ${cls(f.usd13)}" data-l="13 veckor (mdr $)">${fmt(f.usd13 / 1000, 2)}</td><td class="num ${cls(f.pct13)}" data-l="13 veckor (% av fonden)">${fmt(f.pct13, 1, " %")}</td>
+        <td class="num" data-l="Fondens storlek (mdr $)">${(f.aum / 1000).toFixed(1).replace(".", ",")}</td></tr>`; }).join("") + `</tbody></table>
+      <p class="note">Senaste dag med data: ${esc(A[0].flow.asof)}. Forskning visar att stora inflöden ofta kommer efter att kursen redan stigit, och att de inte säger att uppgången fortsätter.</p>`;
+  }
+  function spark(v) {
+    const w = 90, h = 22, ok = v.filter(x => x != null); if (ok.length < 2) return "";
+    const lo = Math.min(...ok, 0), hi = Math.max(...ok, 0), Y = x => h - 2 - (x - lo) / (hi - lo || 1) * (h - 4);
+    const pts = v.map((x, i) => x == null ? null : `${(i / (v.length - 1) * w).toFixed(1)},${Y(x).toFixed(1)}`).filter(Boolean).join(" ");
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line-strong)"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.4"/></svg>`;
+  }
+  function cotTable() {
+    const C = K.cot || [];
+    if (!C.length) { $("cotBox").innerHTML = `<p class="note">Ingen data från CFTC än. Den hämtas varje lördag.</p>`; return; }
+    const ext = p => p >= 90 ? ` <span class="mut">(mycket högt)</span>` : p <= 10 ? ` <span class="mut">(mycket lågt)</span>` : "";
+    $("cotBox").innerHTML = `<table class="tbl stack"><thead><tr><th>Marknad</th><th class="num">Hedgefondernas nettoposition (% av alla kontrakt)</th><th class="num">Ändring senaste 4 veckorna (procentenheter)</th><th class="num">Läge jämfört med 3 år (0–100)</th><th>Senaste året</th></tr></thead><tbody>` +
+      C.map(c => `<tr><td class="name">${esc(c.name)} <span class="mut">${esc(c.kind)}</span></td><td class="num ${cls(c.net)}" data-l="Nettoposition">${fmt(c.net, 1, " %")}</td>
+        <td class="num ${cls(c.chg4)}" data-l="Ändring 4 veckor">${fmt(c.chg4)}</td><td class="num" data-l="Läge mot 3 år"><span>${c.pct3y}${ext(c.pct3y)}</span></td><td data-l="Senaste året">${spark(c.spark)}</td></tr>`).join("") +
+      `</tbody></table><p class="note">Data från tisdag ${esc(C[0].asof)}, publicerad fredagen efter.</p>`;
+  }
+  function avanza() {
+    const V = K.avanza || [];
+    if (!V.length) { $("avaBox").innerHTML = `<p class="note">Inga listor hämtade än.</p>`; return; }
+    const mn = m => { const [y, mm] = m.split("-"); return ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"][+mm - 1] + " " + y; };
+    $("avaBox").innerHTML = `<div class="lists">` + V.map(v => `<div class="m"><b>${mn(v.month)}</b> <a href="${esc(v.url)}" target="_blank" rel="noopener">källa</a>
+      <div class="cols"><div><span>Mest köpta</span>${v.buy.map(esc).join("<br>")}</div><div><span>Mest sålda</span>${v.sell.map(esc).join("<br>")}</div></div></div>`).join("") + `</div>
+      <p class="note">Avanza skriver själva att spararna ofta köper aktier som fallit och säljer vinnare. Listan visar vad småspararna gör, inte vad som kommer att gå bra.</p>`;
+  }
+  function test() {
+    const T = K.test;
+    if (!T) { $("testBox").innerHTML = `<p>Nej, inte än. Kartan visar var pengarna har varit och vart de rör sig nu. Gissningen <b>på väg</b> har inte testats än. Den testas mot historiken så fort datan är hämtad, och då står resultatet här.</p>`; return; }
+    $("testBox").innerHTML = T.html || esc(T.text || "");
+  }
+  function sources() {
+    const S = K.sources || {}, d = K.fetched ? new Date(K.fetched).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" }) : "–";
+    const n = k => (S[k] && S[k].count) || 0;
+    $("srcBox").innerHTML = `<h2>Källor</h2>
+      <div>Fondkurser: Yahoo Finance, ${n("etf")} fonder, veckodata.</div>
+      <div>Riktiga fondflöden: State Street (SPDR), ${n("ssga")} branschfonder, antal andelar per dag.</div>
+      <div>Terminspositioner: CFTC Commitments of Traders, ${n("cot")} marknader, varje vecka.</div>
+      <div>Svenska spararna: Avanzas pressmeddelanden, ${n("avanza")} månader.</div>
+      <div>Utlandets köp av amerikanska värdepapper: TIC (USA:s finansdepartement), ${n("tic")} filer sparade, visas när formatet är kontrollerat.</div>
+      <div>Allt är gratis offentlig data. Hämtat ${esc(d)}. Uppdateras varje lördag.</div>`;
+  }
+
+  async function load() {
+    try {
+      const r = await fetch("data/karta.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      K = await r.json();
+    } catch (e) {
+      $("stamp").textContent = "Ingen data än";
+      $("mapbox").innerHTML = `<p class="msg">Kartan har ingen data än. Kör arbetsflödet <b>Pengaflöden</b> i GitHub (Actions → Pengaflöden → Run workflow).</p>`;
+      return;
+    }
+    $("stamp").textContent = `Vecka till ${K.asof || "–"}`;
+    chips(); drawMap(); moves(); tableAll(); flowTable(); cotTable(); avanza(); test(); sources();
+    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(drawMap, 150); });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
