@@ -140,7 +140,7 @@
     "BWXT": "",
     "LEU": "",
     "BE": "",
-    "COP": "",
+    "COP": "x1796601600000",
     "LNG": "",
     "HWM": "",
     "TT": "",
@@ -199,7 +199,7 @@
     "HM.B@XSTO": "",
     "EVO@XSTO": "",
     "SAAB.B@XSTO": "",
-    "NIBE.B@XSTO": "s1797811200000",
+    "NIBE.B@XSTO": "",
     "BOL@XSTO": "",
     "EPI.A@XSTO": "",
     "LIFCO.B@XSTO": "",
@@ -319,7 +319,7 @@
     "NFLX": "",
     "SPOT": "",
     "DIS": "",
-    "RDDT": "s1797811200000",
+    "RDDT": "",
     "COIN": "",
     "MSTR": "",
     "HOOD": "",
@@ -437,7 +437,7 @@
     "BSX": "",
     "SYK": "",
     "MELI": "",
-    "SE": "s1797811200000",
+    "SE": "",
     "BABA": "",
     "BKNG": "",
     "DASH": "",
@@ -532,7 +532,7 @@
     "VITR@XSTO": "",
     "NOLA.B@XSTO": "",
     "LIAB@XSTO": "",
-    "MTRS@XSTO": "s1797811200000",
+    "MTRS@XSTO": "s1798416000000",
     "BRAV@XSTO": "",
     "SDIP.B@XSTO": "",
     "VIT.B@XSTO": "",
@@ -542,5 +542,5 @@
     "INSTAL@XSTO": "",
     "BURE@XSTO": ""
   },
-  "weekly": 1797811200000
+  "weekly": 1798416000000
 }
